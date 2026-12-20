@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
 <title>Factory Flow Chart</title>
 <meta name="description" content="How a ticket moves through the software factory: a GitHub issue goes in, a merged pull request comes out, with the agents, models and project notes along the way.">
 <meta property="og:title" content="How a ticket moves through our factory">
@@ -88,12 +89,94 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
 @media(max-width:740px){.facts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:740px){.notes{grid-template-columns:minmax(0,1fr)}.hint{display:block}}
 @media(max-width:600px){.files{grid-template-columns:minmax(0,1fr);gap:0}.files dd{margin-bottom:8px}.st{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* Reading progress along the top, driven by scroll */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:20;background:var(--c-bd);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+@supports (animation-timeline:scroll()){.progress{animation:grow linear both;animation-timeline:scroll(root)}}
+@keyframes grow{to{transform:scaleX(1)}}
+
+[hidden]{display:none!important}
+
+/* Buttons */
+.btn{font:600 14px/1 Inter,ui-sans-serif,system-ui,sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--g-bd);background:var(--g-bg);color:var(--ink);cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.w-dots button:focus-visible{outline:2px solid var(--p-bd);outline-offset:2px}
+.btn.primary{background:var(--p-bd);border-color:var(--p-bd);color:#fff}
+.btn.ghost{background:none}
+
+/* Walk through a ticket */
+.walk{display:grid;gap:10px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}
+.flow.walking .walk{position:sticky;top:10px;z-index:6;box-shadow:0 12px 30px -18px rgba(0,0,0,.5)}
+.w-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.w-count{font-size:13px;font-weight:600;color:var(--c-ink)}
+.w-ctrls{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.w-cap{margin:0;color:var(--muted);max-width:80ch;min-height:3.1em}
+.w-cap b{color:var(--ink)}
+.w-dots{display:flex;gap:4px}
+.w-dots button{flex:1;height:6px;padding:0;border:0;border-radius:3px;background:var(--rule);cursor:pointer}
+.w-dots button.done{background:var(--c-bd)}
+.chart .node,.chart .lbl,.chart .wire{transition:opacity .35s ease,stroke .35s ease}
+.flow.walking .chart .node:not(.on){opacity:.22}
+.flow.walking .chart .wire:not(.on),.flow.walking .chart .lbl:not(.on){opacity:.12}
+.flow.walking .chart .wire.on{stroke:var(--c-bd);stroke-width:2.4}
+.flow.walking .chart .lbl.on{fill:var(--c-ink);font-weight:600}
+.ahon{fill:var(--c-bd)}
+
+/* Now you try */
+.quiz{margin-top:40px;padding:24px;border:1px solid var(--rule);border-radius:14px}
+.quiz h2{font-size:clamp(22px,2.6vw,26px);letter-spacing:-.02em;margin:0 0 6px}
+.quiz>p{margin:0 0 20px;color:var(--muted);max-width:66ch}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.q{display:flex;flex-direction:column;gap:8px}
+.q>b{font-weight:600;line-height:1.4}
+.opt{text-align:left;font:14px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid var(--g-bd);background:var(--g-bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--line)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:#2f9e6b;background:light-dark(#e1f5e9,#1d4a34)}
+.opt.wrong{border-color:var(--c-bd);background:var(--c-bg)}
+.opt:disabled:not(.right):not(.wrong){opacity:.55}
+.why{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.why b{color:var(--ink)}
+.link{background:none;border:0;padding:0;font:600 14px Inter,ui-sans-serif,system-ui,sans-serif;color:var(--p-sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}}
+
+/* Motion as you scroll; off for anyone who asks for less motion */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .js .rv.in{opacity:1;transform:none}
+  .js .chart:not(.seen) .node{opacity:0}
+  .js .chart:not(.settled) .node{transition:opacity .5s ease}
+  .js .chart .wire{stroke-dasharray:1;stroke-dashoffset:0}
+  .js .chart:not(.seen) .wire{stroke-dashoffset:1}
+  .js .chart:not(.settled) .wire{transition:stroke-dashoffset 1.1s ease .3s}
+  .js .chart:not(.seen) .lbl,.js .chart:not(.seen) .ah{opacity:0}
+  .js .chart:not(.settled) .lbl,.js .chart:not(.settled) .ah{transition:opacity .4s ease 1.1s}
+}
 </style>
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 <main class="band"><div class="wrap">
   <h1>How a ticket moves through our factory</h1>
   <p class="lede">A GitHub issue goes in and a merged pull request comes out, and you approve the spec before anything is built. Every agent also reads the project's notes, which the factory keeps in step with the repo. Everything runs on your laptop except the thinking, which happens in Anthropic's cloud.</p>
+  <div class="flow" id="flow">
+  <div class="walk" role="region" aria-label="Walk through a ticket">
+    <div class="w-top">
+      <button type="button" class="btn primary" id="w-start">▶ Walk through a ticket</button>
+      <span class="w-count" id="w-count" hidden></span>
+      <div class="w-ctrls" id="w-ctrls" hidden>
+        <button type="button" class="btn" id="w-prev" aria-label="Previous step">← Back</button>
+        <button type="button" class="btn" id="w-play" aria-pressed="false">Play</button>
+        <button type="button" class="btn" id="w-next" aria-label="Next step">Next →</button>
+        <button type="button" class="btn ghost" id="w-exit">Show whole chart</button>
+      </div>
+    </div>
+    <p class="w-cap" id="w-cap" aria-live="polite">New here? Follow one ticket through the chart in seven steps, from a new issue to updated notes. The arrow keys work too.</p>
+    <div class="w-dots" id="w-dots" hidden></div>
+  </div>
+
   <p class="hint">Scroll sideways to see all four lanes.</p>
 
   <div class="scroll"><div class="chart" id="chart">
@@ -136,8 +219,9 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
 
     <svg class="wires" aria-hidden="true"></svg>
   </div></div>
+  </div>
 
-  <ul class="key">
+  <ul class="key rv">
     <li><span class="sw ai"></span>Claude agent on your laptop; its thinking goes to Anthropic</li>
     <li><span class="sw code"></span>Plain code on your laptop, no AI</li>
     <li><span class="sw model"></span>Anthropic's cloud</li>
@@ -146,7 +230,35 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
     <li><span class="sw new new"></span>New: project notes</li>
   </ul>
 
-  <section class="sec" id="models">
+  <section class="quiz rv" aria-labelledby="quiz-h">
+    <h2 id="quiz-h">Now you try</h2>
+    <p>Three things people get wrong about the factory. Pick an answer, then see it in the chart.</p>
+    <div class="qs">
+      <div class="q">
+        <b>Checks still fail after the third round. What happens to the job?</b>
+        <button type="button" class="opt">The builder keeps trying until they pass</button>
+        <button type="button" class="opt" data-right>It stops and waits for you under Needs human</button>
+        <button type="button" class="opt">It merges with a warning</button>
+        <p class="why" hidden aria-live="polite"><b class="verdict"></b> After 3 failed rounds the job goes to Needs human. The time limit and the $5 cost cap can stop it sooner. <button type="button" class="link" data-step="3">See it in the chart</button></p>
+      </div>
+      <div class="q">
+        <b>Intake marks a job high risk, and every reviewer passes. Does it merge on its own?</b>
+        <button type="button" class="opt">Yes, every check passed</button>
+        <button type="button" class="opt" data-right>No, it waits for you</button>
+        <button type="button" class="opt">Only if the approver agrees</button>
+        <p class="why" hidden aria-live="polite"><b class="verdict"></b> Deliver merges by itself only at medium risk or lower, with no protected file changed. A high-risk job always waits for you. <button type="button" class="link" data-step="5">See it in the chart</button></p>
+      </div>
+      <div class="q">
+        <b>Which of these write the project notes?</b>
+        <button type="button" class="opt">The builder, as it works</button>
+        <button type="button" class="opt" data-right>The scout, the librarian and the factory itself</button>
+        <button type="button" class="opt">Any agent that needs to</button>
+        <p class="why" hidden aria-live="polite"><b class="verdict"></b> The builder never writes notes. The scout drafts them for a new repo, the factory logs your decisions and merges, and the librarian updates them after each merge. <button type="button" class="link" data-step="6">See it in the chart</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec rv" id="models">
     <h2>Which model and effort each stage uses</h2>
     <p>Each agent's model is set in its file in <code>.claude/agents/</code>; the reviewers get theirs from the routing in <code>factory/config.json</code>. No agent sets its own effort, so every stage runs at the effort in your Claude Code settings. Demo mode switches to cheaper models and lower effort; it is off now and only ever applies to todo-demo.</p>
     <div class="facts">
@@ -173,7 +285,7 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
     <p style="margin-top:14px;color:var(--muted);font-size:14px">To change the effort for every stage, change <code>effortLevel</code> in your settings. An <code>effort:</code> line in one agent's file would change it for that agent only. Demo mode's models and efforts are under <code>demo.agents</code> in <code>factory/config.json</code>.</p>
   </section>
 
-  <section class="sec">
+  <section class="sec rv">
     <h2>Project notes: what every agent knows about the repo</h2>
     <p>Each target repo has its own collection, so a todo-demo job reads only todo-demo's notes. Only the factory and two agents write them, never the builder. When a stage starts, it gets the files it needs and the closest matches from the rest.</p>
     <p class="hint">Scroll sideways to see all lanes.</p>
@@ -211,7 +323,7 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
     <p style="margin-top:14px;color:var(--muted);font-size:14px">Client repos are set to <code>sync: "factory"</code>: their notes stay on your laptop and are never pushed.</p>
   </section>
 
-  <section class="notes">
+  <section class="notes rv">
     <div>
       <h2>When a job stops for you</h2>
       <ul>
@@ -303,8 +415,137 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
       ],
     },
   ]
-  const wire = (d, both, k) => `<path class="wire" d="${d}" marker-end="url(#ah${k})"${both ? ` marker-start="url(#ah${k})"` : ''}/>`
-  const text = (x, y, s, anchor) => s ? `<text class="lbl" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>` : ''
+  // The walk: each step lights its nodes and the arrows named in edges (from|to); the rest dims.
+  // f is the node the page scrolls to.
+  const STEPS = [
+    { t: 'A ticket arrives', f: 'sync', nodes: ['issue', 'sync', 'rnotes', 'npull'], edges: ['issue|sync', 'rnotes|npull', 'sync|npull'],
+      c: 'An issue with a feature or bug label, assigned to you, is picked up by Sync within 30 seconds and becomes a job. Before any agent reads anything, the latest project notes are pulled from the repo.' },
+    { t: 'Intake decides', f: 'intake', nodes: ['start', 'npull', 'orch', 'intake', 'model'], edges: ['start|orch', 'npull|orch', 'orch|intake', 'orch|model', 'intake|model'],
+      c: 'You start a run from the dashboard or with /factory. The orchestrator takes ready jobs two at a time. Intake decides whether to build or escalate, and sets the risk and which reviewers will run.' },
+    { t: 'You approve the spec', f: 'spec', nodes: ['intake', 'spec', 'specok', 'model'], edges: ['intake|spec', 'spec|specok', 'specok|spec', 'spec|model'],
+      c: 'The spec-writer drafts the scope, the acceptance criteria and any open decisions. Every spec stops for you: pick an option for each decision, then approve it or send it back.' },
+    { t: 'Build, then the gate', f: 'gate', nodes: ['specok', 'build', 'gate', 'model', 'guards'], edges: ['specok|build', 'build|gate', 'gate|build', 'build|model'],
+      c: 'The builder writes code and tests in its own worktree. The gate runs install, lint, test and build, with no AI. If checks fail, the job goes back to the builder. Time limits and a $5 cost cap watch every step.' },
+    { t: 'Reviewers check it', f: 'review', nodes: ['gate', 'review', 'build', 'model'], edges: ['gate|review', 'review|build', 'review|model'],
+      c: 'Code review runs on every job, on a model picked by risk. Security, UX and UI reviewers join only when intake flagged them. Asked-for changes go back to the builder, for up to 3 rounds.' },
+    { t: 'Approve and merge', f: 'deliver', nodes: ['review', 'approve', 'human', 'deliver', 'pr', 'model'], edges: ['review|approve', 'approve|model', 'approve|deliver', 'approve|human', 'human|deliver', 'deliver|pr'],
+      c: 'The approver reads the whole record. A job merges on its own only if its risk is medium or lower and no protected file changed; anything else waits for you under Needs human. The merged PR closes the issue.' },
+    { t: 'The notes stay current', f: 'lib', nodes: ['deliver', 'lib', 'model2', 'ledger'], edges: ['deliver|lib', 'lib|model2'],
+      c: 'After the merge, the librarian updates the project notes from what changed, so the next job starts with current notes. Every step leaves its record in factory/jobs/&lt;id&gt;/.' },
+  ]
+  const $ = id => document.getElementById(id)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const flow = $('flow'), mainChart = $('chart'), dots = $('w-dots'), cap = $('w-cap'), intro = cap.textContent
+  let cur = -1, timer = 0
+
+  function paint() {
+    const s = STEPS[cur]
+    flow.classList.toggle('walking', !!s)
+    for (const n of mainChart.querySelectorAll('.node')) n.classList.toggle('on', !!s && s.nodes.includes(n.id.slice(2)))
+    for (const el of mainChart.querySelectorAll('[data-e]')) {
+      const on = !!s && s.edges.includes(el.dataset.e)
+      el.classList.toggle('on', on)
+      if (el.tagName === 'path') {
+        const m = `url(#${on ? 'ahOn' : 'ah'}0)`
+        el.setAttribute('marker-end', m)
+        if (el.hasAttribute('marker-start')) el.setAttribute('marker-start', m)
+      }
+    }
+  }
+  function stop() {
+    clearInterval(timer)
+    timer = 0
+    $('w-play').textContent = 'Play'
+    $('w-play').setAttribute('aria-pressed', 'false')
+  }
+  function go(i, scroll = true) {
+    cur = Math.max(0, Math.min(STEPS.length - 1, i))
+    const s = STEPS[cur]
+    paint()
+    $('w-start').hidden = true
+    $('w-ctrls').hidden = $('w-count').hidden = dots.hidden = false
+    $('w-count').textContent = `Step ${cur + 1} of ${STEPS.length}`
+    cap.innerHTML = `<b>${s.t}.</b> ${s.c}`
+    ;[...dots.children].forEach((d, j) => {
+      d.classList.toggle('done', j <= cur)
+      if (j === cur) d.setAttribute('aria-current', 'step')
+      else d.removeAttribute('aria-current')
+    })
+    $('w-prev').disabled = cur === 0
+    $('w-next').disabled = cur === STEPS.length - 1
+    history.replaceState(null, '', `#walk=${cur + 1}`)
+    if (scroll) $('n-' + s.f).scrollIntoView({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' })
+  }
+  function exit() {
+    stop()
+    cur = -1
+    paint()
+    $('w-start').hidden = false
+    $('w-ctrls').hidden = $('w-count').hidden = dots.hidden = true
+    cap.textContent = intro
+    history.replaceState(null, '', location.pathname + location.search)
+    $('w-start').focus()
+  }
+  function play() {
+    if (timer) return stop()
+    if (cur === STEPS.length - 1) go(0)
+    $('w-play').textContent = 'Pause'
+    $('w-play').setAttribute('aria-pressed', 'true')
+    timer = setInterval(() => (cur >= STEPS.length - 1 ? stop() : go(cur + 1)), 6000)
+  }
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.setAttribute('aria-label', `Step ${i + 1}: ${s.t}`)
+    b.addEventListener('click', () => { stop(); go(i) })
+    dots.append(b)
+  })
+  $('w-start').addEventListener('click', () => go(0))
+  $('w-prev').addEventListener('click', () => { stop(); go(cur - 1) })
+  $('w-next').addEventListener('click', () => { stop(); go(cur + 1) })
+  $('w-play').addEventListener('click', play)
+  $('w-exit').addEventListener('click', exit)
+  addEventListener('keydown', e => {
+    if (cur < 0 || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(cur + 1) }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(cur - 1) }
+    else if (e.key === 'Escape') exit()
+  })
+
+  // Now you try: one answer per question, then the reason and a link to the step
+  for (const q of document.querySelectorAll('.q')) {
+    const opts = [...q.querySelectorAll('.opt')], why = q.querySelector('.why')
+    for (const o of opts) o.addEventListener('click', () => {
+      const right = o.hasAttribute('data-right')
+      for (const x of opts) {
+        x.disabled = true
+        if (x.hasAttribute('data-right')) x.classList.add('right')
+      }
+      if (!right) o.classList.add('wrong')
+      why.querySelector('.verdict').textContent = right ? 'Right.' : 'Not quite.'
+      why.hidden = false
+    })
+    why.querySelector('.link').addEventListener('click', e => { stop(); go(+e.currentTarget.dataset.step) })
+  }
+
+  // Reveal sections and draw the charts' arrows as they scroll into view
+  const reveal = el => {
+    if (!el.classList.contains('chart')) return el.classList.add('in')
+    el.classList.add('seen')
+    setTimeout(() => el.classList.add('settled'), reduce ? 0 : 1800)
+  }
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      for (const en of entries) if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target) }
+    }, { threshold: 0.1 })
+    document.querySelectorAll('.rv, .chart').forEach(el => io.observe(el))
+  } else document.querySelectorAll('.rv, .chart').forEach(reveal)
+
+  const deep = location.hash.match(/^#walk=(\d+)$/)
+  if (deep) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => go(+deep[1] - 1))
+
+  const wire = (d, both, k, e) => `<path class="wire" data-e="${e}" pathLength="1" d="${d}" marker-end="url(#ah${k})"${both ? ` marker-start="url(#ah${k})"` : ''}/>`
+  const text = (x, y, s, anchor, e) => s ? `<text class="lbl" data-e="${e}" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>` : ''
   CHARTS.forEach((cfg, k) => {
     const chart = document.getElementById(cfg.id)
     const svg = chart.querySelector('.wires')
@@ -318,34 +559,35 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
       svg.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`)
       svg.setAttribute('width', c.width)
       svg.setAttribute('height', c.height)
-      let out = `<defs><marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>`
+      let out = `<defs><marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="ahOn${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah ahon" d="M0,0L10,5L0,10z"/></marker></defs>`
       for (const [id, model] of cfg.thinks) {
         const a = box(id, c), m = box(model, c)
-        out += wire(`M${a.r + 2},${a.cy}H${m.l - 2}`, true, k)
+        out += wire(`M${a.r + 2},${a.cy}H${m.l - 2}`, true, k, `${id}|${model}`)
       }
       let loops = 0
       for (const [from, to, kind, label, dy = 0] of cfg.edges) {
-        const a = box(from, c), b = box(to, c)
+        const a = box(from, c), b = box(to, c), e = `${from}|${to}`
         if (kind === 'v') {
-          out += wire(`M${a.cx},${a.b}V${b.t - 1}`, false, k) + text(a.cx + 8, (a.b + b.t) / 2 + 4, label, 'start')
+          out += wire(`M${a.cx},${a.b}V${b.t - 1}`, false, k, e) + text(a.cx + 8, (a.b + b.t) / 2 + 4, label, 'start', e)
         } else if (kind === 'up') {
-          out += wire(`M${a.cx},${a.t}V${b.b + 1}`, false, k) + text(a.cx + 8, (a.t + b.b) / 2 + 4, label, 'start')
+          out += wire(`M${a.cx},${a.t}V${b.b + 1}`, false, k, e) + text(a.cx + 8, (a.t + b.b) / 2 + 4, label, 'start', e)
         } else if (kind === 'h' || kind === 'hb') {
           const right = b.cx > a.cx
           const x1 = right ? a.r : a.l, x2 = right ? b.l - 1 : b.r + 1, y = (kind === 'h' ? a.cy : b.cy) + dy
-          out += wire(`M${x1},${y}H${x2}`, false, k) + text((x1 + x2) / 2, y - 7, label, 'middle')
+          out += wire(`M${x1},${y}H${x2}`, false, k, e) + text((x1 + x2) / 2, y - 7, label, 'middle', e)
         } else if (kind === 'vhv') {
           const mid = (a.b + b.t) / 2
-          out += wire(`M${a.cx},${a.b}V${mid}H${b.cx}V${b.t - 1}`, false, k) + text(a.cx - 8, mid + 4, label, 'end')
+          out += wire(`M${a.cx},${a.b}V${mid}H${b.cx}V${b.t - 1}`, false, k, e) + text(a.cx - 8, mid + 4, label, 'end', e)
         } else if (kind === 'vh') {
-          out += wire(`M${a.cx},${a.b}V${b.cy}H${b.l - 1}`, false, k) + text(a.cx - 7, (a.b + b.cy) / 2 + 4, label, 'end')
+          out += wire(`M${a.cx},${a.b}V${b.cy}H${b.l - 1}`, false, k, e) + text(a.cx - 7, (a.b + b.cy) / 2 + 4, label, 'end', e)
         } else {
           const off = loops ? 24 : 12, ly = loops ? -7 : 7
           loops++
-          out += wire(`M${a.l},${a.cy}H${a.l - off}V${b.cy + ly}H${b.l - 1}`, false, k) + text(a.l - 30, a.cy + 4, label, 'end')
+          out += wire(`M${a.l},${a.cy}H${a.l - off}V${b.cy + ly}H${b.l - 1}`, false, k, e) + text(a.l - 30, a.cy + 4, label, 'end', e)
         }
       }
       svg.innerHTML = out
+      if (k === 0) paint()
     }
     const ro = new ResizeObserver(draw)
     ro.observe(chart)

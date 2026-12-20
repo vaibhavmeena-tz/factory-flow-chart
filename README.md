@@ -10,3 +10,7 @@ A one-page guide to how a ticket moves through the software factory: a GitHub is
 - Models and effort, project notes and sync states, when a job stops for you (with copyable commands), and the files each step leaves behind.
 
 It's a single static `index.html` with no build step. The 3D scene uses three.js 0.149.0 from jsDelivr; without WebGL the page falls back to a flat stage track. Edit it and push to `main` to update the hosted page.
+
+## Share it
+
+`qr/` holds a QR code that opens the page (`qr.svg` for print, `qr.png` at 1024 px) and `share-card.png`, a 1080×1350 card with the title, the QR code and the link, ready for chat or a slide. The page footer shows the same QR code on wide screens.

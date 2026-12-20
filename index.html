@@ -265,6 +265,10 @@ td small{display:block;color:var(--muted);font-size:13.5px}
 .foot p{color:var(--agent-sub);margin:8px 0 0;max-width:56ch}
 .foot nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .foot a{color:var(--on-agent);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.foot .qr{margin:0;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--agent-sub)}
+.foot .qr img{display:block;border-radius:10px;background:#fff}
+.foot .qr figcaption{max-width:9em}
+@media(max-width:760px){.foot .qr{display:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -541,6 +545,7 @@ td small{display:block;color:var(--muted);font-size:13.5px}
     <nav aria-label="Footer">
       <a href="#journey">Journey</a><a href="#map">Map</a><a href="#models">Models</a><a href="#notes">Notes</a><a href="#stops">Stops</a>
     </nav>
+    <figure class="qr"><img src="qr/qr.svg" width="112" height="112" alt="QR code that opens this page"><figcaption>Scan to open on your phone</figcaption></figure>
   </div>
 </footer>
 

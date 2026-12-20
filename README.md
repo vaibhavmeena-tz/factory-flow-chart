@@ -4,9 +4,9 @@ A one-page guide to how a ticket moves through the software factory: a GitHub is
 
 **View it:** https://vaibhavmeena-tz.github.io/factory-flow-chart/
 
-- **Follow one ticket**: nine stages on a track. Tap a stage or press Play to see what runs there, its model, what it leaves behind and when it stops for you. Link straight to a stage with `#stage=7`.
+- **Follow one ticket**: a 3D factory floor. A ticket rides a conveyor belt past one machine per stage; Anthropic's cloud floats over whichever agent is thinking, and arcs show the loops back to the builder. Tap a machine, swipe, or press Play. Link straight to a stage with `#stage=7`.
 - **The full map**: the four-lane swimlane chart. "Trace the stage above" lights up that stage's boxes and arrows. On phones it becomes a single vertical list.
 - **Now you try**: three quick questions, each linked to the stage that answers it.
 - Models and effort, project notes and sync states, when a job stops for you (with copyable commands), and the files each step leaves behind.
 
-It's a single static `index.html` with no build step, in light and dark mode. Edit it and push to `main` to update the hosted page.
+It's a single static `index.html` with no build step. The 3D scene uses three.js 0.149.0 from jsDelivr; without WebGL the page falls back to a flat stage track. Edit it and push to `main` to update the hosted page.

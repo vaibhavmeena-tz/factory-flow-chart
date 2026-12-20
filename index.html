@@ -2,353 +2,496 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.classList.add('js')</script>
-<title>Factory Flow Chart</title>
-<meta name="description" content="How a ticket moves through the software factory: a GitHub issue goes in, a merged pull request comes out, with the agents, models and project notes along the way.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Factory flow chart</title>
+<meta name="description" content="How a ticket moves through the software factory: a GitHub issue goes in, a merged pull request comes out. Follow one ticket stage by stage, see the full map, the models each agent uses, the project notes, and when a job stops for you.">
 <meta property="og:title" content="How a ticket moves through our factory">
-<meta property="og:description" content="A GitHub issue goes in and a merged pull request comes out. The agents, models, guards and project notes of the software factory, on one page.">
+<meta property="og:description" content="A GitHub issue goes in and a merged pull request comes out. Follow one ticket through nine stages, with the agents, models, guards and project notes along the way.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='11' height='11' rx='3' fill='%236c5ce7'/%3E%3Crect x='18' y='18' width='11' height='11' rx='3' fill='%23e2643a'/%3E%3Cpath d='M8.5 14v9.5H18' fill='none' stroke='%237a7980' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff4a1c'/%3E%3Cpath d='M8 11h16v4a2 2 0 0 0 0 4v4H8v-4a2 2 0 0 0 0-4z' fill='%23120d0b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1e1e1d);--ink:light-dark(#1b1b1f,#ecebe6);--muted:light-dark(#5d5e66,#a4a39d);--rule:light-dark(#d6d6db,#41413d);--line:light-dark(#7a7980,#9d9c96);--g-bg:light-dark(#efefed,#454541);--g-bd:light-dark(#cfcfca,#5b5b56);--g-ink:light-dark(#26261f,#ecebe6);--g-sub:light-dark(#5d5e66,#bdbcb5);--p-bg:light-dark(#e8e5ff,#3b3496);--p-bd:light-dark(#6c5ce7,#5b52cc);--p-ink:light-dark(#271d8c,#ffffff);--p-sub:light-dark(#4f43b5,#cdc8ff);--c-bg:light-dark(#fde4d9,#7a2f17);--c-bd:light-dark(#e2643a,#a8461f);--c-ink:light-dark(#9c3510,#ffb48f)}
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#121010,#f4efe9);--muted:light-dark(#57524d,#b3aaa1);
+  --rule:light-dark(#e6e1db,#3a2f27);--soft:light-dark(#f5f2ee,#1e1713);--line:light-dark(#8a847e,#8f857c);
+  --ver:light-dark(#ff4a1c,#ff5a2e);--on-ver:#120d0b;--ver-text:light-dark(#c2300b,#ff7a55);
+  --agent:light-dark(#141110,#f4efe9);--on-agent:light-dark(#ffffff,#120d0b);--agent-sub:light-dark(#cfc7bf,#5b524b);
+  --panel:#141110;--p-ink:#f4efe9;--p-muted:#aca298;--p-rule:#3b332d;
+  --disp:'Sofia Sans Condensed','Arial Narrow',sans-serif;--text:'Instrument Sans',ui-sans-serif,system-ui,'Segoe UI',sans-serif;
+  --mono:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,'Segoe UI',sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1080px;margin:0 auto}
-h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 12px}
-.lede{margin:0 0 28px;max-width:62ch;color:var(--muted)}
-.hint{display:none;font-size:13px;color:var(--muted);margin:0 0 8px}
-.scroll{overflow-x:auto;padding:6px;margin:0 -6px}
-.chart{position:relative;display:grid;min-width:660px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.75fr) minmax(0,1fr);grid-template-rows:repeat(14,auto);column-gap:40px;row-gap:22px}
-.chart.nc{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);column-gap:64px}
-.lane{grid-row:1/-1;margin-left:-20px;border-left:1px dashed var(--rule)}
-.nc .lane{margin-left:-32px}
-.head{grid-row:1;text-align:center;font-weight:600;font-size:15px;line-height:1.3;padding-bottom:6px}
-.head small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
-.node{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:9px 12px;border:1px solid var(--g-bd);border-radius:8px;background:var(--g-bg);color:var(--g-ink);text-align:center;font-size:13px;line-height:1.35}
-.node b{font-size:14px;font-weight:600}
-.node span{color:var(--g-sub)}
-.node em{font-style:normal;font-weight:600}
-.ai{background:var(--p-bg);border-color:var(--p-bd);color:var(--p-ink)}
-.ai span{color:var(--p-sub)}
-.code{background:var(--bg);border-color:var(--p-bd);color:var(--p-ink)}
-.code span{color:var(--p-sub)}
-.dash{border-style:dashed}
-.new{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c-bd)}
-.model{background:var(--c-bg);border-color:var(--c-bd);color:var(--c-ink)}
-.model b{font-size:16px}
-.model span{color:var(--c-ink)}
-.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.wire{fill:none;stroke:var(--line);stroke-width:1.4}
-.ah{fill:var(--line)}
-.lbl{font:500 13px Inter,ui-sans-serif,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-.key{display:flex;flex-wrap:wrap;gap:8px 24px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
-.key li{display:flex;align-items:center;gap:8px}
-.sw{flex:none;width:22px;height:14px;border-radius:4px;border:1px solid var(--g-bd);background:var(--g-bg)}
-.sw.ai{background:var(--p-bg);border-color:var(--p-bd)}
-.sw.code{background:var(--bg);border-color:var(--p-bd)}
-.sw.model{background:var(--c-bg);border-color:var(--c-bd)}
-.sw.dash{background:none;border-style:dashed;border-color:var(--line)}
-.sw.new{background:var(--bg);border-color:var(--g-bd);margin:0 4px}
-.sec{margin-top:48px;padding-top:32px;border-top:1px solid var(--rule)}
-.sec h2{font-size:clamp(24px,3vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
-.sec>p{margin:0 0 24px;max-width:66ch;color:var(--muted)}
-.states{margin:28px 0 0}
-.st{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--rule)}
-.st:last-child{border-bottom:1px solid var(--rule)}
-.st div{display:flex;flex-direction:column;gap:2px}
-.st b{font-weight:600}
-.st small{font-size:13px;color:var(--muted)}
-.st p{margin:0;color:var(--muted)}
-.st.you div>b::after{content:'you act';display:inline-block;white-space:nowrap;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--c-bg);color:var(--c-ink)}
-.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:48px;padding-top:28px;border-top:1px solid var(--rule)}
-h2{font-size:20px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px}
-.notes p{margin:0 0 10px;color:var(--muted)}
-.notes ul{margin:0;padding-left:18px}
-.notes li{margin:4px 0}
-code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.cmds{display:grid;gap:6px;margin-top:14px}
-.files{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}
-.files dd{margin:0;color:var(--muted)}
-.mt{width:100%;min-width:640px;border-collapse:collapse;font-size:14px}
-.mt th,.mt td{text-align:left;vertical-align:top;padding:9px 10px;border-top:1px solid var(--rule)}
-.mt thead th{border-top:0;border-bottom:2px solid var(--ink);font-weight:600;font-size:13px;color:var(--muted)}
-.mt td:first-child{font-weight:600}
-.mt small{display:block;color:var(--muted);font-size:12.5px}
-.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--c-bg);color:var(--c-ink);border:1px solid var(--c-bd)}
-.eff{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--p-bg);color:var(--p-ink);border:1px solid var(--p-bd)}
-.skill{display:block;margin-top:3px;font-size:12.5px;color:var(--p-sub);font-weight:600}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0 0 24px}
-.fact b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.01em}
-.fact span{color:var(--muted);font-size:14px}
-@media(max-width:740px){.facts{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:740px){.notes{grid-template-columns:minmax(0,1fr)}.hint{display:block}}
-@media(max-width:600px){.files{grid-template-columns:minmax(0,1fr);gap:0}.files dd{margin-bottom:8px}.st{grid-template-columns:minmax(0,1fr);gap:4px}}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+[hidden]{display:none!important}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:var(--disp);font-weight:800;letter-spacing:-.01em;line-height:1.02}
+h1{font-size:clamp(40px,5.4vw,60px);margin:0 0 16px}
+h2{font-size:clamp(32px,4vw,46px);margin:0 0 12px}
+h3{font-size:17px;line-height:1.3;margin:0 0 8px}
+p{margin:0 0 12px}
+code,.file{font:14px var(--mono);overflow-wrap:anywhere}
+.lede{max-width:64ch;color:var(--muted);font-size:17px}
+.scroll{overflow-x:auto}
 
-/* Reading progress along the top, driven by scroll */
-.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:20;background:var(--c-bd);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+/* Top bar */
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--rule)}
+.top .in{display:flex;align-items:center;gap:20px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px var(--disp);color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand i{width:22px;height:14px;border-radius:3px;background:var(--ver);display:block}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ver)}
+.progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ver);transform-origin:0 50%;transform:scaleX(0)}
 @supports (animation-timeline:scroll()){.progress{animation:grow linear both;animation-timeline:scroll(root)}}
 @keyframes grow{to{transform:scaleX(1)}}
-
-[hidden]{display:none!important}
+@media(max-width:700px){.brand span{display:none}.top .in{gap:8px}}
 
 /* Buttons */
-.btn{font:600 14px/1 Inter,ui-sans-serif,system-ui,sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--g-bd);background:var(--g-bg);color:var(--ink);cursor:pointer}
-.btn:hover:not(:disabled){border-color:var(--line)}
-.btn:disabled{opacity:.45;cursor:default}
-.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.w-dots button:focus-visible{outline:2px solid var(--p-bd);outline-offset:2px}
-.btn.primary{background:var(--p-bd);border-color:var(--p-bd);color:#fff}
-.btn.ghost{background:none}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid currentColor;background:none;font-weight:600;font-size:15px;cursor:pointer}
+.btn.solid{background:var(--ver);border-color:var(--ver);color:var(--on-ver)}
+.btn:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--ver);outline-offset:2px}
+.link{background:none;border:0;padding:0;min-height:44px;font-weight:600;color:var(--ver-text);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
-/* Walk through a ticket */
-.walk{display:grid;gap:10px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}
-.flow.walking .walk{position:sticky;top:10px;z-index:6;box-shadow:0 12px 30px -18px rgba(0,0,0,.5)}
-.w-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.w-count{font-size:13px;font-weight:600;color:var(--c-ink)}
-.w-ctrls{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-.w-cap{margin:0;color:var(--muted);max-width:80ch;min-height:3.1em}
-.w-cap b{color:var(--ink)}
-.w-dots{display:flex;gap:4px}
-.w-dots button{flex:1;height:6px;padding:0;border:0;border-radius:3px;background:var(--rule);cursor:pointer}
-.w-dots button.done{background:var(--c-bd)}
-.chart .node,.chart .lbl,.chart .wire{transition:opacity .35s ease,stroke .35s ease}
-.flow.walking .chart .node:not(.on){opacity:.22}
-.flow.walking .chart .wire:not(.on),.flow.walking .chart .lbl:not(.on){opacity:.12}
-.flow.walking .chart .wire.on{stroke:var(--c-bd);stroke-width:2.4}
-.flow.walking .chart .lbl.on{fill:var(--c-ink);font-weight:600}
-.ahon{fill:var(--c-bd)}
+/* Hero */
+.hero{background:var(--ver);color:var(--on-ver)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hero .lede{color:#2c1a12}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:28px 0 0}
+.figs div{border-top:2px solid var(--on-ver);padding-top:10px}
+.figs dt{font:800 clamp(36px,4vw,48px)/1 var(--disp)}
+.figs dd{margin:4px 0 0;font-size:15px;color:#2c1a12}
+@media(max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The journey: one ticket, nine stages */
+.journey{background:var(--panel);color:var(--p-ink);border-radius:20px;padding:clamp(16px,2.6vw,30px);box-shadow:0 40px 70px -40px rgba(0,0,0,.7);display:grid;gap:16px}
+.j-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.j-head b{font:800 24px var(--disp)}
+.j-head span{color:var(--p-muted);font-size:14px}
+.rail{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding-top:30px}
+.rail::before,.fill{content:'';position:absolute;left:5.556%;top:50px;height:3px;border-radius:2px}
+.rail::before{right:5.556%;background:var(--p-rule)}
+.fill{width:calc(var(--p,0) * 88.889%);background:var(--ver);transition:width .6s ease}
+.tok{position:absolute;top:0;left:calc((var(--i,0) + .5) / 9 * 100%);width:34px;height:20px;margin-left:-17px;border-radius:4px;background:var(--ver);transition:left .6s cubic-bezier(.3,.7,.2,1);z-index:2}
+.tok::before,.tok::after{content:'';position:absolute;top:6px;width:8px;height:8px;border-radius:50%;background:var(--panel)}
+.tok::before{left:-4px}.tok::after{right:-4px}
+.stn{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;padding:9px 0 2px;border:0;background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--p-muted)}
+.stn i{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--p-ink);background:var(--panel);transition:transform .2s ease,box-shadow .2s ease}
+.stn.k-agent i{background:var(--p-ink)}
+.stn.k-you i,.stn.k-github i{border-radius:6px}
+.stn.past i{border-color:var(--ver)}
+.stn.k-agent.past i{background:var(--ver)}
+.stn[aria-current] i{transform:scale(1.15);box-shadow:0 0 0 4px var(--panel),0 0 0 7px var(--ver)}
+.stn[aria-current],.stn:hover{color:var(--p-ink)}
+@media(max-width:560px){.stn span{display:none}.rail{padding-top:28px}}
+.detail{display:grid;gap:10px;min-height:330px;align-content:start}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:99px;border:1.5px solid var(--p-rule);font-size:14px;font-weight:600;color:var(--p-ink)}
+.tag.v{background:var(--ver);border-color:var(--ver);color:var(--on-ver)}
+.detail h2{font-size:clamp(34px,4vw,44px);margin:6px 0 0;color:var(--p-ink)}
+.detail p{color:#ddd5cc;margin:0;max-width:62ch}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:8px;padding-top:14px;border-top:1px solid var(--p-rule)}
+.cols h3{font-size:14px;color:var(--p-muted);font-weight:600;margin:0 0 6px}
+.cols ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:15px}
+.cols li.go::before{content:'→ ';color:var(--ver)}
+.cols li.back::before{content:'↺ ';color:var(--ver)}
+.cols .file{font-size:13.5px;color:#f4efe9}
+.cols li.stop::before{content:'■ ';color:var(--ver);font-size:11px;vertical-align:2px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.detail{min-height:0}}
+.ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:6px}
+.ctrls .count{margin-left:auto;color:var(--p-muted);font-size:14px}
+.ctrls .link{color:#ff8a66}
+
+/* Map */
+.head-row{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.head-row .lede{margin:0}
+.toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 8px;border-radius:99px;border:1.5px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--rule);position:relative;transition:background .2s}
+.toggle i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--bg);transition:transform .2s}
+.toggle[aria-pressed=true] i{background:var(--ver)}
+.toggle[aria-pressed=true] i::after{transform:translateX(16px)}
+.mapbox{overflow-x:auto;padding:8px;margin:0 -8px}
+.chart{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.75fr) minmax(0,1fr);grid-template-rows:repeat(14,auto);column-gap:44px;row-gap:22px}
+.chart.nc{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);column-gap:64px}
+.lane{grid-row:1/-1;margin-left:-22px;border-left:1.5px dashed var(--rule)}
+.nc .lane{margin-left:-32px}
+.lhead{grid-row:1;text-align:center;font:800 22px/1.1 var(--disp);padding-bottom:6px}
+.lhead small{display:block;font:400 14px var(--text);color:var(--muted);margin-top:4px}
+.node{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--soft);text-align:center;font-size:14px;line-height:1.38;transition:opacity .3s ease}
+.node b{font-size:15px;font-weight:700}
+.node span{color:var(--muted)}
+.node em{font-style:normal;font-weight:700}
+.node .m,.node::before{display:none}
+.ai{background:var(--agent);border-color:var(--agent);color:var(--on-agent)}
+.ai span{color:var(--agent-sub)}
+.code{background:var(--bg);border-color:var(--ink)}
+.dash{border-style:dashed}
+.new{outline:2px dashed var(--ver);outline-offset:4px}
+.model{background:var(--ver);border-color:var(--ver);color:var(--on-ver)}
+.model b{font:800 26px var(--disp)}
+.model span{color:#2c1a12}
+.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.wire{fill:none;stroke:var(--line);stroke-width:1.5;transition:opacity .3s ease}
+.ah{fill:var(--line)}
+.ahon{fill:var(--ver)}
+.lbl{font:600 13px var(--text);fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;transition:opacity .3s ease}
+.tracing .node:not(.on){opacity:.18}
+.tracing .wire:not(.on),.tracing .lbl:not(.on){opacity:.1}
+.tracing .wire.on{stroke:var(--ver);stroke-width:2.6}
+.tracing .lbl.on{fill:var(--ver-text)}
+.key{display:flex;flex-wrap:wrap;gap:10px 26px;margin:22px 0 0;padding:0;list-style:none;font-size:15px;color:var(--muted)}
+.key li{display:flex;align-items:center;gap:10px}
+.sw{flex:none;width:24px;height:16px;border-radius:4px;border:1.5px solid var(--rule);background:var(--soft)}
+.sw.ai{background:var(--agent);border-color:var(--agent)}
+.sw.code{background:var(--bg);border-color:var(--ink)}
+.sw.model{background:var(--ver);border-color:var(--ver)}
+.sw.dash{background:none;border-style:dashed;border-color:var(--line)}
+.sw.new{background:var(--bg);margin:0 4px}
+
+/* On phones the swimlanes become one list, top to bottom */
+@media(max-width:760px){
+  .mapbox{overflow:visible;padding:0;margin:0}
+  .chart,.chart.nc{display:flex;flex-direction:column;gap:12px;margin-left:10px;padding-left:20px;border-left:2px solid var(--rule)}
+  .chart .lane,.chart .lhead,.chart .wires,#n-model,#n-model2{display:none}
+  .chart .node{text-align:left;align-items:flex-start;padding:12px 14px}
+  .chart .node::before{display:block;content:attr(data-lane);font-size:13px;font-weight:600;opacity:.75;margin-bottom:2px}
+  .chart .node::after{content:'';position:absolute;left:-28px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+  .chart .node.on::after{background:var(--ver);border-color:var(--ver)}
+  .chart .node .m{display:block;font-size:14px;font-weight:600;color:var(--ver-text);margin-top:4px}
+  .chart .ai .m{color:light-dark(#ff8a66,#c2300b)}
+  .new{outline-offset:2px}
+}
 
 /* Now you try */
-.quiz{margin-top:40px;padding:24px;border:1px solid var(--rule);border-radius:14px}
-.quiz h2{font-size:clamp(22px,2.6vw,26px);letter-spacing:-.02em;margin:0 0 6px}
-.quiz>p{margin:0 0 20px;color:var(--muted);max-width:66ch}
-.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.q{display:flex;flex-direction:column;gap:8px}
-.q>b{font-weight:600;line-height:1.4}
-.opt{text-align:left;font:14px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid var(--g-bd);background:var(--g-bg);color:var(--ink);cursor:pointer}
-.opt:hover:not(:disabled){border-color:var(--line)}
+.try{background:var(--soft)}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+.q{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:var(--bg);border:1.5px solid var(--rule)}
+.q>b{font-size:17px;line-height:1.35;margin-bottom:4px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--rule);background:var(--soft);font-size:15px;line-height:1.35;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
 .opt:disabled{cursor:default}
-.opt.right{border-color:#2f9e6b;background:light-dark(#e1f5e9,#1d4a34)}
-.opt.wrong{border-color:var(--c-bd);background:var(--c-bg)}
-.opt:disabled:not(.right):not(.wrong){opacity:.55}
-.why{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.opt:disabled:not(.right):not(.wrong){opacity:.5}
+.opt.right{border-color:var(--ink);background:var(--agent);color:var(--on-agent)}
+.opt.right::after{content:'  ✓';font-weight:700}
+.opt.wrong{border-color:var(--ver);background:var(--bg);text-decoration:line-through;text-decoration-color:var(--ver)}
+.why{margin:4px 0 0;font-size:15px;color:var(--muted)}
 .why b{color:var(--ink)}
-.link{background:none;border:0;padding:0;font:600 14px Inter,ui-sans-serif,system-ui,sans-serif;color:var(--p-sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}}
+.score{margin-top:18px;font-weight:600}
+@media(max-width:900px){.qs{grid-template-columns:minmax(0,1fr)}}
 
-/* Motion as you scroll; off for anyone who asks for less motion */
-@media (prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
-  .js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-  .js .rv.in{opacity:1;transform:none}
-  .js .chart:not(.seen) .node{opacity:0}
-  .js .chart:not(.settled) .node{transition:opacity .5s ease}
-  .js .chart .wire{stroke-dasharray:1;stroke-dashoffset:0}
-  .js .chart:not(.seen) .wire{stroke-dashoffset:1}
-  .js .chart:not(.settled) .wire{transition:stroke-dashoffset 1.1s ease .3s}
-  .js .chart:not(.seen) .lbl,.js .chart:not(.seen) .ah{opacity:0}
-  .js .chart:not(.settled) .lbl,.js .chart:not(.settled) .ah{transition:opacity .4s ease 1.1s}
-}
+/* Models */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:8px 0 28px}
+.fact{border-top:3px solid var(--ink);padding-top:12px}
+.fact .big{display:block;font-size:clamp(44px,5vw,64px)}
+.fact span{color:var(--muted);font-size:15px}
+.fact.hot{border-top-color:var(--ver)}
+.fact.hot .big{color:var(--ver-text)}
+@media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:11px 12px;border-top:1px solid var(--rule)}
+thead th{border-top:0;border-bottom:2px solid var(--ink);font-weight:600;font-size:14px;color:var(--muted)}
+td:first-child{font-weight:700}
+td small{display:block;color:var(--muted);font-size:13.5px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13.5px;font-weight:700;white-space:nowrap;border:1.5px solid var(--ink);margin:1px 0}
+.pill.fable{background:var(--ink);color:var(--bg)}
+.pill.opus{background:var(--ver);border-color:var(--ver);color:var(--on-ver)}
+.pill.haiku{border-color:var(--rule);background:var(--soft)}
+.skill{display:block;margin-top:2px;font-size:13.5px;color:var(--ver-text);font-weight:600}
+.note{color:var(--muted);font-size:15px;margin-top:16px;max-width:80ch}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--muted);font-weight:600;font-size:13.5px}.stack td:empty{display:none}}
+
+/* Notes */
+.notes-band{background:var(--soft)}
+.notes-band .node.code{background:var(--soft)}
+.notes-band .lbl{stroke:var(--soft)}
+.states{display:grid;gap:0;margin-top:32px}
+.st{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.st:last-child{border-bottom:1px solid var(--rule)}
+.st>b,.st>div>b{font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.st small{display:block;font-size:14px;color:var(--muted)}
+.st p{margin:0;color:var(--muted)}
+.act{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:700;background:var(--ver);color:var(--on-ver)}
+@media(max-width:600px){.st{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* Stops and records */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.stops{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.stops li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--rule)}
+.stops li::before{content:'';width:12px;height:12px;margin-top:6px;border-radius:3px;background:var(--ver)}
+.stops li.first::before{background:var(--ink)}
+.cmds{display:grid;gap:8px;margin-top:20px}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:10px 10px 10px 14px;border-radius:12px;background:var(--soft);border:1.5px solid var(--rule)}
+.cmd code{font-size:14.5px;font-weight:600}
+.cmd span{grid-column:1;color:var(--muted);font-size:14.5px}
+.cmd .copy{grid-row:1/3;grid-column:2;min-height:44px;padding:0 14px;border-radius:9px;border:1.5px solid var(--rule);background:var(--bg);font-weight:600;font-size:14px;cursor:pointer}
+.files{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0;margin:0}
+.files dt,.files dd{padding:9px 0;border-top:1px solid var(--rule);margin:0}
+.files dt{font:600 14px var(--mono);padding-right:18px}
+.files dd{color:var(--muted)}
+@media(max-width:600px){.files{grid-template-columns:minmax(0,1fr)}.files dd{border-top:0;padding-top:0}}
+
+/* Footer */
+.foot{background:var(--agent);color:var(--on-agent)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;align-items:end}
+.foot .big{font-size:clamp(30px,4vw,44px)}
+.foot p{color:var(--agent-sub);margin:8px 0 0;max-width:56ch}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.foot a{color:var(--on-agent);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<main class="band"><div class="wrap">
-  <h1>How a ticket moves through our factory</h1>
-  <p class="lede">A GitHub issue goes in and a merged pull request comes out, and you approve the spec before anything is built. Every agent also reads the project's notes, which the factory keeps in step with the repo. Everything runs on your laptop except the thinking, which happens in Anthropic's cloud.</p>
-  <div class="flow" id="flow">
-  <div class="walk" role="region" aria-label="Walk through a ticket">
-    <div class="w-top">
-      <button type="button" class="btn primary" id="w-start">▶ Walk through a ticket</button>
-      <span class="w-count" id="w-count" hidden></span>
-      <div class="w-ctrls" id="w-ctrls" hidden>
-        <button type="button" class="btn" id="w-prev" aria-label="Previous step">← Back</button>
-        <button type="button" class="btn" id="w-play" aria-pressed="false">Play</button>
-        <button type="button" class="btn" id="w-next" aria-label="Next step">Next →</button>
-        <button type="button" class="btn ghost" id="w-exit">Show whole chart</button>
-      </div>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="#journey"><i></i><span>Factory flow chart</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#journey">Journey</a>
+      <a href="#map">Map</a>
+      <a href="#try">Try it</a>
+      <a href="#models">Models</a>
+      <a href="#notes">Notes</a>
+      <a href="#stops">Stops and records</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<main>
+<section class="band hero" id="journey">
+  <div class="wrap">
+    <div>
+      <h1>How a ticket moves through our factory</h1>
+      <p class="lede">A GitHub issue goes in and a merged pull request comes out, and you approve the spec before anything is built. Every agent also reads the project's notes, which the factory keeps in step with the repo. Everything runs on your laptop except the thinking, which happens in Anthropic's cloud.</p>
+      <dl class="figs">
+        <div><dt>30 s</dt><dd>between syncs with GitHub</dd></div>
+        <div><dt>2</dt><dd>jobs at a time</dd></div>
+        <div><dt>3</dt><dd>rounds before a job stops for you</dd></div>
+        <div><dt>$5</dt><dd>cost cap per job</dd></div>
+      </dl>
     </div>
-    <p class="w-cap" id="w-cap" aria-live="polite">New here? Follow one ticket through the chart in seven steps, from a new issue to updated notes. The arrow keys work too.</p>
-    <div class="w-dots" id="w-dots" hidden></div>
+
+    <section class="journey" aria-label="Follow one ticket" tabindex="-1" id="jr">
+      <div class="j-head"><b>Follow one ticket</b><span>Tap a stage, or press Play. Arrow keys work here.</span></div>
+      <div class="rail" id="rail">
+        <div class="fill" id="fill"></div>
+        <div class="tok" id="tok" aria-hidden="true"></div>
+      </div>
+      <div class="detail" aria-live="polite">
+        <div class="tags"><span class="tag" id="j-lane"></span><span class="tag v" id="j-model"></span></div>
+        <h2 id="j-title">An issue comes in</h2>
+        <p id="j-text"></p>
+        <div class="cols">
+          <div><h3>Goes next</h3><ul id="j-next"></ul></div>
+          <div><h3>Leaves behind</h3><ul id="j-files"></ul></div>
+          <div id="j-stopbox"><h3>Stops for you when</h3><ul id="j-stops"></ul></div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button type="button" class="btn" id="j-prev">← Back</button>
+        <button type="button" class="btn solid" id="j-play" aria-pressed="false">▶ Play</button>
+        <button type="button" class="btn" id="j-fwd">Next →</button>
+        <button type="button" class="link" id="j-map">Trace it on the map</button>
+        <span class="count" id="j-count"></span>
+      </div>
+    </section>
   </div>
+</section>
 
-  <p class="hint">Scroll sideways to see all four lanes.</p>
+<section class="band" id="map">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <h2>The full map</h2>
+        <p class="lede">Four lanes: you, your laptop, Anthropic's cloud and GitHub. Every Claude agent is a solid dark box, plain code is outlined, and the thinking happens in the orange cloud column.</p>
+      </div>
+      <button type="button" class="toggle" id="trace" aria-pressed="false"><i></i><span id="trace-l">Trace the stage above</span></button>
+    </div>
 
-  <div class="scroll"><div class="chart" id="chart">
-    <div class="lane" style="grid-column:2"></div>
-    <div class="lane" style="grid-column:3"></div>
-    <div class="lane" style="grid-column:4"></div>
-    <div class="head" style="grid-column:1">You<small>browser or VS Code</small></div>
-    <div class="head" style="grid-column:2">Your laptop<small>Claude Code and the factory run here</small></div>
-    <div class="head" style="grid-column:3">Anthropic<small>cloud API</small></div>
-    <div class="head" style="grid-column:4">GitHub<small>remote</small></div>
+    <div class="mapbox"><div class="chart" id="chart">
+      <div class="lane" style="grid-column:2"></div>
+      <div class="lane" style="grid-column:3"></div>
+      <div class="lane" style="grid-column:4"></div>
+      <div class="lhead" style="grid-column:1">You<small>browser or VS Code</small></div>
+      <div class="lhead" style="grid-column:2">Your laptop<small>Claude Code and the factory run here</small></div>
+      <div class="lhead" style="grid-column:3">Anthropic<small>cloud API</small></div>
+      <div class="lhead" style="grid-column:4">GitHub<small>remote</small></div>
 
-    <div class="node" id="n-start" style="grid-column:1;grid-row:2"><b>Start a run</b><span>▶ Run factory on the dashboard, or /factory. First time: Connect GitHub.</span></div>
-    <div class="node code" id="n-sync" style="grid-column:2;grid-row:2"><b>Sync</b><span>each new issue becomes a job in Intake</span></div>
-    <div class="node" id="n-issue" style="grid-column:4;grid-row:2"><b>Issue</b><span>feature or bug label, assigned to you</span></div>
+      <div class="node" id="n-issue" data-lane="GitHub" style="grid-column:4;grid-row:2"><b>Issue</b><span>feature or bug label, assigned to you</span><small class="m">Sync picks it up every 30 s</small></div>
+      <div class="node code" id="n-sync" data-lane="Your laptop · plain code" style="grid-column:2;grid-row:2"><b>Sync</b><span>each new issue becomes a job in Intake</span></div>
+      <div class="node new" id="n-rnotes" data-lane="GitHub" style="grid-column:4;grid-row:3"><b>Repo notes</b><span>docs/factory/ in the target repo</span><small class="m">pulled by Notes pull</small></div>
+      <div class="node code new" id="n-npull" data-lane="Your laptop · plain code" style="grid-column:2;grid-row:3"><b>Notes pull</b><span>takes the repo's changes to the project notes, so no agent reads old notes</span></div>
+      <div class="node" id="n-start" data-lane="You" style="grid-column:1;grid-row:2"><b>Start a run</b><span>▶ Run factory on the dashboard, or /factory. First time: Connect GitHub.</span><small class="m">starts the orchestrator</small></div>
+      <div class="node ai" id="n-orch" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:4"><b>Orchestrator</b><span>the /factory skill picks ready jobs, 2 at a time; notes work takes no slot</span><em>your default model · xhigh</em></div>
+      <div class="node model" id="n-model" style="grid-column:3;grid-row:4/11"><b>Model</b><span>thinks here</span><span>Fable, Opus, Sonnet, Haiku</span></div>
+      <div class="node ai" id="n-intake" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:5"><b>intake</b><span>build or escalate; sets risk and surfaces</span><em>Fable · xhigh</em><small class="m">build → spec-writer</small></div>
+      <div class="node ai" id="n-spec" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:6"><b>spec-writer</b><span>scope, acceptance criteria and open decisions</span><em>Opus · xhigh</em><small class="m">goes to you for review</small></div>
+      <div class="node" id="n-specok" data-lane="You" style="grid-column:1;grid-row:6"><b>Review spec</b><span>pick an option for each decision, or write your own; approve or send back</span><em>you, every time</em><small class="m">approve → builder · send back → spec-writer</small></div>
+      <div class="node ai" id="n-build" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:7"><b>builder</b><span>code and tests in its own worktree; commits through bin/job; follows react.dev rules</span><em>Opus · xhigh</em></div>
+      <div class="node code" id="n-gate" data-lane="Your laptop · plain code" style="grid-column:2;grid-row:8"><b>Gate</b><span>checks.sh: install, lint, test, build. No AI.</span><small class="m">pass → reviewers · checks fail → back to builder</small></div>
+      <div class="node ai" id="n-review" data-lane="Your laptop · Claude agents" style="grid-column:2;grid-row:9"><b>Reviewers, in parallel</b><span>code always (with react.dev rules); security if flagged; UX and UI for screen changes</span><em>Haiku to Opus by risk · xhigh</em><small class="m">all pass → approver · changes asked → back to builder</small></div>
+      <div class="node ai" id="n-approve" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:10"><b>approver</b><span>reads the whole record: approve or escalate</span><em>Opus · xhigh</em><small class="m">approve → Deliver · escalate → Needs human</small></div>
+      <div class="node" id="n-human" data-lane="You" style="grid-column:1;grid-row:10"><b>Needs human</b><span>Approve… or Drop… on the card; rework from VS Code</span><small class="m">you approve → Deliver</small></div>
+      <div class="node code" id="n-deliver" data-lane="Your laptop · plain code" style="grid-column:2;grid-row:11"><b>Deliver</b><span>bin/job merges only if risk is medium or lower and no protected file changed; then removes the worktree</span><small class="m">push, open PR, merge → librarian</small></div>
+      <div class="node" id="n-pr" data-lane="GitHub" style="grid-column:4;grid-row:11"><b>Pull request</b><span>merged; “Closes #n” closes the issue</span></div>
+      <div class="node ai new" id="n-lib" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:12"><b>librarian</b><span>updates the project notes from what the merge changed</span><em>Sonnet · xhigh</em></div>
+      <div class="node model" id="n-model2" style="grid-column:3;grid-row:12"><b>Model</b></div>
+      <div class="node dash" id="n-dash" data-lane="You · always there" style="grid-column:1;grid-row:13"><b>Dashboard</b><span>localhost:5173: live board, run log, costs, agent timers, timelines, Notes screen</span></div>
+      <div class="node code dash" id="n-ledger" data-lane="Your laptop · always there" style="grid-column:2;grid-row:13"><b>Job ledger and notes</b><span>factory/jobs/&lt;id&gt;/ and factory/knowledge/&lt;project&gt;/, local files</span></div>
+      <div class="node code dash" id="n-guards" data-lane="Your laptop · always there" style="grid-column:2;grid-row:14"><b>Loop guards</b><span>time limit per agent (builder 45 min, others 15 min, whole run 3 h; Run button only) and a $5 cost cap per job. A trip sends the job to Needs human.</span></div>
 
-    <div class="node code new" id="n-npull" style="grid-column:2;grid-row:3"><b>Notes pull</b><span>takes the repo's changes to the project notes, so no agent reads old notes</span></div>
-    <div class="node new" id="n-rnotes" style="grid-column:4;grid-row:3"><b>Repo notes</b><span>docs/factory/ in the target repo</span></div>
+      <svg class="wires" aria-hidden="true"></svg>
+    </div></div>
 
-    <div class="node ai" id="n-orch" style="grid-column:2;grid-row:4"><b>Orchestrator</b><span>the /factory skill picks ready jobs, 2 at a time; notes work takes no slot</span><em>your default model · xhigh</em></div>
-    <div class="node model" id="n-model" style="grid-column:3;grid-row:4/11"><b>Model</b><span>thinks here</span><span>Fable, Opus, Sonnet, Haiku</span></div>
-
-    <div class="node ai" id="n-intake" style="grid-column:2;grid-row:5"><b>intake</b><span>build or escalate; sets risk and surfaces</span><em>Fable · xhigh</em></div>
-    <div class="node ai" id="n-spec" style="grid-column:2;grid-row:6"><b>spec-writer</b><span>scope, acceptance criteria and open decisions</span><em>Opus · xhigh</em></div>
-    <div class="node" id="n-specok" style="grid-column:1;grid-row:6"><b>Review spec</b><span>pick an option for each decision, or write your own; approve or send back</span><em>you, every time</em></div>
-    <div class="node ai" id="n-build" style="grid-column:2;grid-row:7"><b>builder</b><span>code and tests in its own worktree; commits through bin/job; follows react.dev rules</span><em>Opus · xhigh</em></div>
-    <div class="node code" id="n-gate" style="grid-column:2;grid-row:8"><b>Gate</b><span>checks.sh: install, lint, test, build. No AI.</span></div>
-    <div class="node ai" id="n-review" style="grid-column:2;grid-row:9"><b>Reviewers, in parallel</b><span>code always (with react.dev rules); security if flagged; UX and UI for screen changes</span><em>Haiku to Opus by risk · xhigh</em></div>
-    <div class="node ai" id="n-approve" style="grid-column:2;grid-row:10"><b>approver</b><span>reads the whole record: approve or escalate</span><em>Opus · xhigh</em></div>
-    <div class="node" id="n-human" style="grid-column:1;grid-row:10"><b>Needs human</b><span>Approve… or Drop… on the card; rework from VS Code</span></div>
-
-    <div class="node code" id="n-deliver" style="grid-column:2;grid-row:11"><b>Deliver</b><span>bin/job merges only if risk is medium or lower and no protected file changed; then removes the worktree</span></div>
-    <div class="node" id="n-pr" style="grid-column:4;grid-row:11"><b>Pull request</b><span>merged; “Closes #n” closes the issue</span></div>
-
-    <div class="node ai new" id="n-lib" style="grid-column:2;grid-row:12"><b>librarian</b><span>updates the project notes from what the merge changed</span><em>Sonnet · xhigh</em></div>
-    <div class="node model" id="n-model2" style="grid-column:3;grid-row:12"><b>Model</b></div>
-
-    <div class="node dash" id="n-dash" style="grid-column:1;grid-row:13"><b>Dashboard</b><span>localhost:5173: live board, run log, costs, agent timers, timelines, Notes screen</span></div>
-    <div class="node code dash" id="n-ledger" style="grid-column:2;grid-row:13"><b>Job ledger and notes</b><span>factory/jobs/&lt;id&gt;/ and factory/knowledge/&lt;project&gt;/, local files</span></div>
-    <div class="node code dash" id="n-guards" style="grid-column:2;grid-row:14"><b>Loop guards</b><span>time limit per agent (builder 45 min, others 15 min, whole run 3 h; Run button only) and a $5 cost cap per job. A trip sends the job to Needs human.</span></div>
-
-    <svg class="wires" aria-hidden="true"></svg>
-  </div></div>
+    <ul class="key">
+      <li><span class="sw ai"></span>Claude agent on your laptop; its thinking goes to Anthropic</li>
+      <li><span class="sw code"></span>Plain code on your laptop, no AI</li>
+      <li><span class="sw model"></span>Anthropic's cloud</li>
+      <li><span class="sw"></span>You or GitHub</li>
+      <li><span class="sw dash"></span>Always there, not a step</li>
+      <li><span class="sw new" style="outline:2px dashed var(--ver);outline-offset:3px"></span>New: project notes</li>
+    </ul>
   </div>
+</section>
 
-  <ul class="key rv">
-    <li><span class="sw ai"></span>Claude agent on your laptop; its thinking goes to Anthropic</li>
-    <li><span class="sw code"></span>Plain code on your laptop, no AI</li>
-    <li><span class="sw model"></span>Anthropic's cloud</li>
-    <li><span class="sw"></span>You or GitHub</li>
-    <li><span class="sw dash"></span>Always there, not a step</li>
-    <li><span class="sw new new"></span>New: project notes</li>
-  </ul>
-
-  <section class="quiz rv" aria-labelledby="quiz-h">
-    <h2 id="quiz-h">Now you try</h2>
-    <p>Three things people get wrong about the factory. Pick an answer, then see it in the chart.</p>
+<section class="band try" id="try">
+  <div class="wrap">
+    <h2>Now you try</h2>
+    <p class="lede">Three things people get wrong about the factory. Pick an answer, then see it in the journey.</p>
     <div class="qs">
       <div class="q">
         <b>Checks still fail after the third round. What happens to the job?</b>
         <button type="button" class="opt">The builder keeps trying until they pass</button>
         <button type="button" class="opt" data-right>It stops and waits for you under Needs human</button>
         <button type="button" class="opt">It merges with a warning</button>
-        <p class="why" hidden aria-live="polite"><b class="verdict"></b> After 3 failed rounds the job goes to Needs human. The time limit and the $5 cost cap can stop it sooner. <button type="button" class="link" data-step="3">See it in the chart</button></p>
+        <p class="why" hidden><b class="verdict"></b> After 3 failed rounds the job goes to Needs human. The time limit and the $5 cost cap can stop it sooner. <button type="button" class="link" data-stage="5">See the Gate stage</button></p>
       </div>
       <div class="q">
         <b>Intake marks a job high risk, and every reviewer passes. Does it merge on its own?</b>
         <button type="button" class="opt">Yes, every check passed</button>
         <button type="button" class="opt" data-right>No, it waits for you</button>
         <button type="button" class="opt">Only if the approver agrees</button>
-        <p class="why" hidden aria-live="polite"><b class="verdict"></b> Deliver merges by itself only at medium risk or lower, with no protected file changed. A high-risk job always waits for you. <button type="button" class="link" data-step="5">See it in the chart</button></p>
+        <p class="why" hidden><b class="verdict"></b> Deliver merges by itself only at medium risk or lower, with no protected file changed. A high-risk job always waits for you. <button type="button" class="link" data-stage="7">See the Approve stage</button></p>
       </div>
       <div class="q">
         <b>Which of these write the project notes?</b>
         <button type="button" class="opt">The builder, as it works</button>
         <button type="button" class="opt" data-right>The scout, the librarian and the factory itself</button>
         <button type="button" class="opt">Any agent that needs to</button>
-        <p class="why" hidden aria-live="polite"><b class="verdict"></b> The builder never writes notes. The scout drafts them for a new repo, the factory logs your decisions and merges, and the librarian updates them after each merge. <button type="button" class="link" data-step="6">See it in the chart</button></p>
+        <p class="why" hidden><b class="verdict"></b> The builder never writes notes. The scout drafts them for a new repo, the factory logs your decisions and merges, and the librarian updates them after each merge. <button type="button" class="link" data-stage="8">See the Notes stage</button></p>
       </div>
     </div>
-  </section>
+    <p class="score" id="score" aria-live="polite"></p>
+  </div>
+</section>
 
-  <section class="sec rv" id="models">
+<section class="band" id="models">
+  <div class="wrap">
     <h2>Which model and effort each stage uses</h2>
-    <p>Each agent's model is set in its file in <code>.claude/agents/</code>; the reviewers get theirs from the routing in <code>factory/config.json</code>. No agent sets its own effort, so every stage runs at the effort in your Claude Code settings. Demo mode switches to cheaper models and lower effort; it is off now and only ever applies to todo-demo.</p>
+    <p class="lede">Each agent's model is set in its file in <code>.claude/agents/</code>; the reviewers get theirs from the routing in <code>factory/config.json</code>. No agent sets its own effort, so every stage runs at the effort in your Claude Code settings. Demo mode switches to cheaper models and lower effort; it is off now and only ever applies to todo-demo.</p>
     <div class="facts">
-      <div class="fact"><b>xhigh</b><span>effort for every stage, from <code>effortLevel</code> in <code>~/.claude/settings.json</code></span></div>
-      <div class="fact"><b>Opus</b><span>for spec, build and approve; Fable for intake, Sonnet for the notes agents, Haiku to Opus for review</span></div>
-      <div class="fact"><b>$5 a job</b><span>the cost cap, counted at fable $8 · opus $4 · sonnet $2 · haiku $0.10 per million tokens</span></div>
+      <div class="fact"><b class="big">xhigh</b><span>effort for every stage, from <code>effortLevel</code> in <code>~/.claude/settings.json</code></span></div>
+      <div class="fact hot"><b class="big">Opus</b><span>for spec, build and approve; Fable for intake, Sonnet for the notes agents, Haiku to Opus for review</span></div>
+      <div class="fact"><b class="big">$5 a job</b><span>the cost cap, counted at fable $8 · opus $4 · sonnet $2 · haiku $0.10 per million tokens</span></div>
     </div>
-    <div class="scroll"><table class="mt">
+    <div class="scroll"><table class="stack">
       <thead><tr><th>Stage</th><th>Agent</th><th>Model</th><th>Effort</th><th>Demo mode</th></tr></thead>
       <tbody>
-        <tr><td>Run the queue</td><td>orchestrator, the /factory skill</td><td>Your Claude Code default model<small>no model is set in your settings</small></td><td><span class="eff">xhigh</span></td><td><span class="chip">sonnet</span> medium</td></tr>
-        <tr><td>Intake</td><td>intake</td><td><span class="chip">fable</span></td><td><span class="eff">xhigh</span></td><td><span class="chip">haiku</span> low</td></tr>
-        <tr><td>Spec</td><td>spec-writer</td><td><span class="chip">opus</span></td><td><span class="eff">xhigh</span></td><td><span class="chip">sonnet</span> medium</td></tr>
-        <tr><td>Build</td><td>builder<span class="skill">+ react.dev skill</span></td><td><span class="chip">opus</span></td><td><span class="eff">xhigh</span></td><td><span class="chip">sonnet</span> medium</td></tr>
-        <tr><td>Review: code</td><td>reviewer-code, every job<span class="skill">+ react.dev skill</span></td><td><span class="chip">haiku</span> low risk<br><span class="chip">sonnet</span> medium risk<br><span class="chip">opus</span> high risk</td><td><span class="eff">xhigh</span></td><td><span class="chip">haiku</span> low</td></tr>
-        <tr><td>Review: security</td><td>reviewer-security<small>when intake flags security</small></td><td><span class="chip">opus</span></td><td><span class="eff">xhigh</span></td><td><span class="chip">haiku</span> low</td></tr>
-        <tr><td>Review: UX</td><td>reviewer-ux<small>when intake flags a screen change</small></td><td><span class="chip">sonnet</span></td><td><span class="eff">xhigh</span></td><td><span class="chip">haiku</span> low</td></tr>
-        <tr><td>Review: UI design</td><td>reviewer-ui<small>when intake flags a screen change</small></td><td><span class="chip">haiku</span></td><td><span class="eff">xhigh</span></td><td><span class="chip">haiku</span> low</td></tr>
-        <tr><td>Approve</td><td>approver</td><td><span class="chip">opus</span></td><td><span class="eff">xhigh</span></td><td><span class="chip">sonnet</span> medium</td></tr>
-        <tr><td>Notes for a new repo</td><td>scout</td><td><span class="chip">sonnet</span></td><td><span class="eff">xhigh</span></td><td>unchanged</td></tr>
-        <tr><td>Notes after a merge</td><td>librarian</td><td><span class="chip">sonnet</span></td><td><span class="eff">xhigh</span></td><td>unchanged</td></tr>
+        <tr><td>Run the queue</td><td>orchestrator, the /factory skill</td><td>Your Claude Code default model<small>no model is set in your settings</small></td><td>xhigh</td><td><span class="pill">sonnet</span> medium</td></tr>
+        <tr><td>Intake</td><td>intake</td><td><span class="pill fable">fable</span></td><td>xhigh</td><td><span class="pill haiku">haiku</span> low</td></tr>
+        <tr><td>Spec</td><td>spec-writer</td><td><span class="pill opus">opus</span></td><td>xhigh</td><td><span class="pill">sonnet</span> medium</td></tr>
+        <tr><td>Build</td><td>builder<span class="skill">+ react.dev skill</span></td><td><span class="pill opus">opus</span></td><td>xhigh</td><td><span class="pill">sonnet</span> medium</td></tr>
+        <tr><td>Review: code</td><td>reviewer-code, every job<span class="skill">+ react.dev skill</span></td><td><span class="pill haiku">haiku</span> low risk<br><span class="pill">sonnet</span> medium risk<br><span class="pill opus">opus</span> high risk</td><td>xhigh</td><td><span class="pill haiku">haiku</span> low</td></tr>
+        <tr><td>Review: security</td><td>reviewer-security<small>when intake flags security</small></td><td><span class="pill opus">opus</span></td><td>xhigh</td><td><span class="pill haiku">haiku</span> low</td></tr>
+        <tr><td>Review: UX</td><td>reviewer-ux<small>when intake flags a screen change</small></td><td><span class="pill">sonnet</span></td><td>xhigh</td><td><span class="pill haiku">haiku</span> low</td></tr>
+        <tr><td>Review: UI design</td><td>reviewer-ui<small>when intake flags a screen change</small></td><td><span class="pill haiku">haiku</span></td><td>xhigh</td><td><span class="pill haiku">haiku</span> low</td></tr>
+        <tr><td>Approve</td><td>approver</td><td><span class="pill opus">opus</span></td><td>xhigh</td><td><span class="pill">sonnet</span> medium</td></tr>
+        <tr><td>Notes for a new repo</td><td>scout</td><td><span class="pill">sonnet</span></td><td>xhigh</td><td>unchanged</td></tr>
+        <tr><td>Notes after a merge</td><td>librarian</td><td><span class="pill">sonnet</span></td><td>xhigh</td><td>unchanged</td></tr>
       </tbody>
     </table></div>
-    <p style="margin-top:14px;color:var(--muted);font-size:14px">To change the effort for every stage, change <code>effortLevel</code> in your settings. An <code>effort:</code> line in one agent's file would change it for that agent only. Demo mode's models and efforts are under <code>demo.agents</code> in <code>factory/config.json</code>.</p>
-  </section>
+    <p class="note">To change the effort for every stage, change <code>effortLevel</code> in your settings. An <code>effort:</code> line in one agent's file would change it for that agent only. Demo mode's models and efforts are under <code>demo.agents</code> in <code>factory/config.json</code>.</p>
+  </div>
+</section>
 
-  <section class="sec rv">
+<section class="band notes-band" id="notes">
+  <div class="wrap">
     <h2>Project notes: what every agent knows about the repo</h2>
-    <p>Each target repo has its own collection, so a todo-demo job reads only todo-demo's notes. Only the factory and two agents write them, never the builder. When a stage starts, it gets the files it needs and the closest matches from the rest.</p>
-    <p class="hint">Scroll sideways to see all lanes.</p>
+    <p class="lede">Each target repo has its own collection, so a todo-demo job reads only todo-demo's notes. Only the factory and two agents write them, never the builder. When a stage starts, it gets the files it needs and the closest matches from the rest.</p>
 
-    <div class="scroll"><div class="chart nc" id="chart2">
+    <div class="mapbox"><div class="chart nc" id="chart2">
       <div class="lane" style="grid-column:2"></div>
       <div class="lane" style="grid-column:4"></div>
-      <div class="head" style="grid-column:1">You<small>Notes screen on the dashboard</small></div>
-      <div class="head" style="grid-column:2/4">Your laptop<small>writers on the left, the notes on the right</small></div>
-      <div class="head" style="grid-column:4">GitHub<small>the target repo</small></div>
+      <div class="lhead" style="grid-column:1">You<small>Notes screen on the dashboard</small></div>
+      <div class="lhead" style="grid-column:2/4">Your laptop<small>writers on the left, the notes on the right</small></div>
+      <div class="lhead" style="grid-column:4">GitHub<small>the target repo</small></div>
 
-      <div class="node" id="m-ok" style="grid-column:1;grid-row:2"><b>Approve notes</b><span>once per repo; agents read only approved notes</span></div>
-      <div class="node ai" id="m-scout" style="grid-column:2;grid-row:2"><b>scout</b><span>first run on a new repo: drafts overview, commands and patterns</span><em>Sonnet · xhigh</em></div>
-      <div class="node code dash" id="m-notes" style="grid-column:3;grid-row:2/5"><b>Project notes</b><span>factory/knowledge/&lt;project&gt;/</span><span>overview · commands · patterns · decisions · rules · changes · areas/</span></div>
-
-      <div class="node" id="m-you" style="grid-column:1;grid-row:3"><b>Your decisions</b><span>approve a spec; send a spec or a job back</span></div>
-      <div class="node code" id="m-writes" style="grid-column:2;grid-row:3"><b>Factory writes</b><span>decisions.md and rules.md from your decisions; changes.md at each merge</span></div>
-      <div class="node" id="m-repo" style="grid-column:4;grid-row:3"><b>Repo notes</b><span>docs/factory/; pulled before every run</span></div>
-
-      <div class="node ai" id="m-lib" style="grid-column:2;grid-row:4"><b>librarian</b><span>after each merge: updates patterns, areas and rules</span><em>Sonnet · xhigh</em></div>
-      <div class="node" id="m-pr" style="grid-column:4;grid-row:4"><b>Notes PR</b><span>opened when you click Push; merged like any PR</span></div>
-
-      <div class="node code" id="m-read" style="grid-column:3;grid-row:5"><b>J start</b><span>gives each stage its files plus the top 5 search hits</span></div>
+      <div class="node ai" id="m-scout" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:2"><b>scout</b><span>first run on a new repo: drafts overview, commands and patterns</span><em>Sonnet · xhigh</em><small class="m">writes the notes; the draft goes to you</small></div>
+      <div class="node" id="m-ok" data-lane="You" style="grid-column:1;grid-row:2"><b>Approve notes</b><span>once per repo; agents read only approved notes</span></div>
+      <div class="node" id="m-you" data-lane="You" style="grid-column:1;grid-row:3"><b>Your decisions</b><span>approve a spec; send a spec or a job back</span><small class="m">→ the factory writes them down</small></div>
+      <div class="node code" id="m-writes" data-lane="Your laptop · plain code" style="grid-column:2;grid-row:3"><b>Factory writes</b><span>decisions.md and rules.md from your decisions; changes.md at each merge</span><small class="m">appends to the notes</small></div>
+      <div class="node ai" id="m-lib" data-lane="Your laptop · Claude agent" style="grid-column:2;grid-row:4"><b>librarian</b><span>after each merge: updates patterns, areas and rules</span><em>Sonnet · xhigh</em><small class="m">edits the notes</small></div>
+      <div class="node" id="m-repo" data-lane="GitHub" style="grid-column:4;grid-row:3"><b>Repo notes</b><span>docs/factory/; pulled before every run</span><small class="m">pulled into the notes</small></div>
+      <div class="node code dash" id="m-notes" data-lane="Your laptop · the notes" style="grid-column:3;grid-row:2/5"><b>Project notes</b><span>factory/knowledge/&lt;project&gt;/</span><span>overview · commands · patterns · decisions · rules · changes · areas/</span><small class="m">push → Notes PR · read → J start</small></div>
+      <div class="node code" id="m-read" data-lane="Your laptop · plain code" style="grid-column:3;grid-row:5"><b>J start</b><span>gives each stage its files plus the top 5 search hits</span></div>
+      <div class="node" id="m-pr" data-lane="GitHub" style="grid-column:4;grid-row:4"><b>Notes PR</b><span>opened when you click Push; merged like any PR</span><small class="m">merge → Repo notes</small></div>
 
       <svg class="wires" aria-hidden="true"></svg>
     </div></div>
 
     <div class="states">
-      <div class="st"><div><b>In sync</b></div><p>Nothing happens.</p></div>
-      <div class="st you"><div><b>Only the factory changed</b><small>ahead</small></div><p>After 5 changes or 2 days, the Notes screen opens with ⚠ <b>Push notes first</b>. Push opens a small PR. While it's open, no more warnings.</p></div>
+      <div class="st"><b>In sync</b><p>Nothing happens.</p></div>
+      <div class="st"><div><b>Only the factory changed <span class="act">you act</span></b><small>ahead</small></div><p>After 5 changes or 2 days, the Notes screen opens with ⚠ <b>Push notes first</b>. Push opens a small PR. While it's open, no more warnings.</p></div>
       <div class="st"><div><b>Only the repo changed</b><small>behind</small></div><p>The factory pulls before every run. Between runs, the Notes screen shows ⚠ <b>Pull first</b>.</p></div>
       <div class="st"><div><b>Both changed, different lines</b><small>both</small></div><p>The pull combines them, keeping your changes on top, and then you push as usual. Log files (changes, decisions, rules) keep both sides' lines.</p></div>
-      <div class="st you"><div><b>Both changed, same lines</b><small>conflict</small></div><p>Nothing is written for that file. The Notes screen shows the two versions side by side: <b>take factory</b> or <b>take repo</b>.</p></div>
+      <div class="st"><div><b>Both changed, same lines <span class="act">you act</span></b><small>conflict</small></div><p>Nothing is written for that file. The Notes screen shows the two versions side by side: <b>take factory</b> or <b>take repo</b>.</p></div>
     </div>
-    <p style="margin-top:14px;color:var(--muted);font-size:14px">Client repos are set to <code>sync: "factory"</code>: their notes stay on your laptop and are never pushed.</p>
-  </section>
+    <p class="note">Client repos are set to <code>sync: "factory"</code>: their notes stay on your laptop and are never pushed.</p>
+  </div>
+</section>
 
-  <section class="notes rv">
+<section class="band" id="stops">
+  <div class="wrap two">
     <div>
       <h2>When a job stops for you</h2>
-      <ul>
-        <li>Every spec, on purpose: the card shows <b>Review spec</b>. Approving it, or sending it back, starts a run by itself. To skip this step, set <code>"specApproval": false</code> in the config.</li>
-        <li>Intake finds the ticket unclear, or not worth building</li>
-        <li>The risk is high (anything above medium)</li>
-        <li>A protected file changed: <code>.github/</code>, <code>.env</code>, lock files, migrations and similar</li>
-        <li>Checks or reviewers still fail after 3 rounds</li>
-        <li>An agent runs past its time limit, or the whole run passes 3 hours (Run button only)</li>
-        <li>The job has spent its $5 cost cap; approving gives it another $5</li>
-        <li>The approver escalates, the merge conflicts, or the PR was closed</li>
+      <ul class="stops">
+        <li class="first"><span>Every spec, on purpose: the card shows <b>Review spec</b>. Approving it, or sending it back, starts a run by itself. To skip this step, set <code>"specApproval": false</code> in the config.</span></li>
+        <li><span>Intake finds the ticket unclear, or not worth building</span></li>
+        <li><span>The risk is high (anything above medium)</span></li>
+        <li><span>A protected file changed: <code>.github/</code>, <code>.env</code>, lock files, migrations and similar</span></li>
+        <li><span>Checks or reviewers still fail after 3 rounds</span></li>
+        <li><span>An agent runs past its time limit, or the whole run passes 3 hours (Run button only)</span></li>
+        <li><span>The job has spent its $5 cost cap; approving gives it another $5</span></li>
+        <li><span>The approver escalates, the merge conflicts, or the PR was closed</span></li>
       </ul>
-      <p style="margin-top:12px">Notes never stop a job. New notes wait for your approval, but jobs carry on without them until then.</p>
+      <p class="note">Notes never stop a job. New notes wait for your approval, but jobs carry on without them until then.</p>
+      <p class="note">On the dashboard, a Needs human card has <b>Approve…</b> (where approving is allowed) and <b>Drop…</b>. Each dialog says what will happen first. In Claude Code:</p>
       <div class="cmds">
-        <div>On the dashboard, a Needs human card has <b>Approve…</b> (where approving is allowed) and <b>Drop…</b>. Each dialog says what will happen first.</div>
-        <div><code>/factory spec &lt;job&gt;</code> reviews a spec in Claude Code</div>
-        <div><code>/factory approve &lt;job&gt;</code> approves a spec, merges a built job, or lets a stopped job carry on</div>
-        <div><code>/factory rework &lt;job&gt; "note"</code> sends it back to the builder</div>
-        <div><code>/factory drop &lt;job&gt; "why"</code> drops the job</div>
-        <div><code>/factory notes</code> shows each project's notes and sync state</div>
+        <div class="cmd"><code>/factory spec &lt;job&gt;</code><span>reviews a spec in Claude Code</span><button type="button" class="copy">Copy</button></div>
+        <div class="cmd"><code>/factory approve &lt;job&gt;</code><span>approves a spec, merges a built job, or lets a stopped job carry on</span><button type="button" class="copy">Copy</button></div>
+        <div class="cmd"><code>/factory rework &lt;job&gt; "note"</code><span>sends it back to the builder</span><button type="button" class="copy">Copy</button></div>
+        <div class="cmd"><code>/factory drop &lt;job&gt; "why"</code><span>drops the job</span><button type="button" class="copy">Copy</button></div>
+        <div class="cmd"><code>/factory notes</code><span>shows each project's notes and sync state</span><button type="button" class="copy">Copy</button></div>
       </div>
     </div>
     <div>
       <h2>What each step leaves behind</h2>
-      <p>All in <code>factory/jobs/&lt;id&gt;/</code>, so you can read why every decision was made.</p>
+      <p class="lede">All in <code>factory/jobs/&lt;id&gt;/</code>, so you can read why every decision was made.</p>
       <dl class="files">
         <dt>issue.md</dt><dd>the ticket, as synced</dd>
         <dt>intake.md</dt><dd>build or escalate, risk, surfaces</dd>
@@ -363,86 +506,84 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
         <dt>job.json</dt><dd>stage, history and cost; only bin/job writes it</dd>
         <dt>incidents.jsonl</dt><dd>every stop and decision, including stuck and over-budget</dd>
       </dl>
-      <p style="margin-top:12px">The project notes live outside the jobs, in <code>factory/knowledge/&lt;project&gt;/</code>, and outlast them.</p>
+      <p class="note">The project notes live outside the jobs, in <code>factory/knowledge/&lt;project&gt;/</code>, and outlast them.</p>
     </div>
-  </section>
-</div></main>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <div>
+      <b class="big">One issue in, one merged pull request out.</b>
+      <p>You approve every spec, and anything risky waits for you. Everything else runs on your laptop, with the thinking in Anthropic's cloud.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#journey">Journey</a><a href="#map">Map</a><a href="#models">Models</a><a href="#notes">Notes</a><a href="#stops">Stops</a>
+    </nav>
+  </div>
+</footer>
 
 <script>
 {
-  // [from, to, kind, label, dy]: v = down, up = up, h = across at the source's row (dy shifts it),
-  // hb = across at the target's row, vh = down then across, vhv = down, across, down into the target,
-  // loop = back up the left side
-  const CHARTS = [
-    {
-      id: 'chart', p: 'n-',
-      thinks: [['orch', 'model'], ['intake', 'model'], ['spec', 'model'], ['build', 'model'], ['review', 'model'], ['approve', 'model'], ['lib', 'model2']],
-      edges: [
-        ['issue', 'sync', 'h', 'every 30 s'],
-        ['rnotes', 'npull', 'h', 'pull'],
-        ['sync', 'npull', 'v', ''],
-        ['start', 'orch', 'vh', ''],
-        ['npull', 'orch', 'v', ''],
-        ['orch', 'intake', 'v', ''],
-        ['intake', 'spec', 'v', 'build'],
-        ['spec', 'specok', 'h', '', 7],
-        ['specok', 'spec', 'h', '', -7],
-        ['specok', 'build', 'vhv', 'approve'],
-        ['build', 'gate', 'v', ''],
-        ['gate', 'review', 'v', 'pass'],
-        ['review', 'approve', 'v', 'all pass'],
-        ['approve', 'deliver', 'v', 'approve'],
-        ['deliver', 'pr', 'h', 'push, open PR, merge'],
-        ['deliver', 'lib', 'v', 'merged'],
-        ['approve', 'human', 'h', ''],
-        ['human', 'deliver', 'vh', 'you approve'],
-        ['gate', 'build', 'loop', 'checks fail'],
-        ['review', 'build', 'loop', 'changes asked'],
-      ],
-    },
-    {
-      id: 'chart2', p: 'm-', thinks: [],
-      edges: [
-        ['scout', 'ok', 'h', 'draft'],
-        ['scout', 'notes', 'h', 'writes'],
-        ['you', 'writes', 'h', ''],
-        ['writes', 'notes', 'h', 'appends'],
-        ['lib', 'notes', 'h', 'edits'],
-        ['repo', 'notes', 'h', 'pull'],
-        ['notes', 'pr', 'hb', 'push'],
-        ['pr', 'repo', 'up', 'merge'],
-        ['notes', 'read', 'v', 'read'],
-      ],
-    },
-  ]
-  // The walk: each step lights its nodes and the arrows named in edges (from|to); the rest dims.
-  // f is the node the page scrolls to.
-  const STEPS = [
-    { t: 'A ticket arrives', f: 'sync', nodes: ['issue', 'sync', 'rnotes', 'npull'], edges: ['issue|sync', 'rnotes|npull', 'sync|npull'],
-      c: 'An issue with a feature or bug label, assigned to you, is picked up by Sync within 30 seconds and becomes a job. Before any agent reads anything, the latest project notes are pulled from the repo.' },
-    { t: 'Intake decides', f: 'intake', nodes: ['start', 'npull', 'orch', 'intake', 'model'], edges: ['start|orch', 'npull|orch', 'orch|intake', 'orch|model', 'intake|model'],
-      c: 'You start a run from the dashboard or with /factory. The orchestrator takes ready jobs two at a time. Intake decides whether to build or escalate, and sets the risk and which reviewers will run.' },
-    { t: 'You approve the spec', f: 'spec', nodes: ['intake', 'spec', 'specok', 'model'], edges: ['intake|spec', 'spec|specok', 'specok|spec', 'spec|model'],
-      c: 'The spec-writer drafts the scope, the acceptance criteria and any open decisions. Every spec stops for you: pick an option for each decision, then approve it or send it back.' },
-    { t: 'Build, then the gate', f: 'gate', nodes: ['specok', 'build', 'gate', 'model', 'guards'], edges: ['specok|build', 'build|gate', 'gate|build', 'build|model'],
-      c: 'The builder writes code and tests in its own worktree. The gate runs install, lint, test and build, with no AI. If checks fail, the job goes back to the builder. Time limits and a $5 cost cap watch every step.' },
-    { t: 'Reviewers check it', f: 'review', nodes: ['gate', 'review', 'build', 'model'], edges: ['gate|review', 'review|build', 'review|model'],
-      c: 'Code review runs on every job, on a model picked by risk. Security, UX and UI reviewers join only when intake flagged them. Asked-for changes go back to the builder, for up to 3 rounds.' },
-    { t: 'Approve and merge', f: 'deliver', nodes: ['review', 'approve', 'human', 'deliver', 'pr', 'model'], edges: ['review|approve', 'approve|model', 'approve|deliver', 'approve|human', 'human|deliver', 'deliver|pr'],
-      c: 'The approver reads the whole record. A job merges on its own only if its risk is medium or lower and no protected file changed; anything else waits for you under Needs human. The merged PR closes the issue.' },
-    { t: 'The notes stay current', f: 'lib', nodes: ['deliver', 'lib', 'model2', 'ledger'], edges: ['deliver|lib', 'lib|model2'],
-      c: 'After the merge, the librarian updates the project notes from what changed, so the next job starts with current notes. Every step leaves its record in factory/jobs/&lt;id&gt;/.' },
-  ]
   const $ = id => document.getElementById(id)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const flow = $('flow'), mainChart = $('chart'), dots = $('w-dots'), cap = $('w-cap'), intro = cap.textContent
-  let cur = -1, timer = 0
 
-  function paint() {
-    const s = STEPS[cur]
-    flow.classList.toggle('walking', !!s)
-    for (const n of mainChart.querySelectorAll('.node')) n.classList.toggle('on', !!s && s.nodes.includes(n.id.slice(2)))
-    for (const el of mainChart.querySelectorAll('[data-e]')) {
+  // One ticket, nine stages. nodes/edges say what to light on the map (edges are from|to).
+  const STAGES = [
+    { name: 'Issue', kind: 'github', lane: 'GitHub', model: 'Plain code, no AI', title: 'An issue comes in',
+      text: 'A feature or bug issue, assigned to you. Sync checks GitHub every 30 s and turns each new one into a job in Intake. Then Notes pull takes the repo\'s changes to the project notes, so no agent reads old notes.',
+      next: [['go', 'Intake']], files: ['issue.md'], stops: [],
+      nodes: ['issue', 'sync', 'rnotes', 'npull'], edges: ['issue|sync', 'rnotes|npull', 'sync|npull'] },
+    { name: 'Intake', kind: 'agent', lane: 'Your laptop · Claude agent', model: 'Fable · xhigh', title: 'Intake decides',
+      text: 'You start a run with ▶ Run factory on the dashboard, or /factory. The orchestrator, the /factory skill on your default model, picks ready jobs 2 at a time; notes work takes no slot. Intake decides to build or escalate, and sets the risk and the surfaces that decide which reviewers run.',
+      next: [['go', 'build → Spec']], files: ['intake.md'], stops: ['The ticket is unclear, or not worth building', 'The risk is high (anything above medium)'],
+      nodes: ['start', 'npull', 'orch', 'intake', 'model'], edges: ['start|orch', 'npull|orch', 'orch|intake', 'orch|model', 'intake|model'] },
+    { name: 'Spec', kind: 'agent', lane: 'Your laptop · Claude agent', model: 'Opus · xhigh', title: 'The spec is written',
+      text: 'The spec-writer sets out what to build: the scope, the acceptance criteria, how to test it, and the open decisions you need to make.',
+      next: [['go', 'You review it']], files: ['spec.md'], stops: [],
+      nodes: ['intake', 'spec', 'model'], edges: ['intake|spec', 'spec|model'] },
+    { name: 'You', kind: 'you', lane: 'You · browser or VS Code', model: 'You, every time', title: 'You review the spec',
+      text: 'Every spec stops for you, on purpose: the card shows Review spec. Pick an option for each decision, or write your own, then approve it or send it back. Either one starts a run by itself. In Claude Code it\'s /factory spec <job>. To skip this step, set "specApproval": false in the config.',
+      next: [['go', 'approve → Build'], ['back', 'send back → Spec']], files: ['spec-decisions.md', 'feedback.md'], stops: ['Every spec, on purpose'],
+      nodes: ['spec', 'specok'], edges: ['spec|specok', 'specok|spec'] },
+    { name: 'Build', kind: 'agent', lane: 'Your laptop · Claude agent', model: 'Opus · xhigh', title: 'The builder writes it',
+      text: 'Code and tests, in its own git worktree, committed through bin/job and following the react.dev rules. It has 45 minutes per round; every other agent gets 15.',
+      next: [['go', 'Gate']], files: ['build.md'], stops: ['It runs past its time limit, or the whole run passes 3 hours', 'The job has spent its $5 cost cap; approving gives it another $5'],
+      nodes: ['specok', 'build', 'model', 'guards'], edges: ['specok|build', 'build|model'] },
+    { name: 'Gate', kind: 'code', lane: 'Your laptop · plain code', model: 'No AI', title: 'The gate checks it',
+      text: 'checks.sh runs install, lint, test and build. No model is involved, so the result is exactly what the checks say.',
+      next: [['go', 'pass → Review'], ['back', 'checks fail → back to Build']], files: ['round-N/checks.md'], stops: ['Checks still fail after 3 rounds'],
+      nodes: ['build', 'gate', 'guards'], edges: ['build|gate', 'gate|build'] },
+    { name: 'Review', kind: 'agent', lane: 'Your laptop · Claude agents', model: 'Haiku to Opus by risk · xhigh', title: 'Reviewers, in parallel',
+      text: 'Code review runs on every job, with the react.dev rules: Haiku for low risk, Sonnet for medium, Opus for high. Security (Opus) joins if intake flagged it; UX (Sonnet) and UI design (Haiku) join for screen changes.',
+      next: [['go', 'all pass → Approve'], ['back', 'changes asked → back to Build']], files: ['round-N/review-*.md', 'round-N/diff.patch'], stops: ['Reviewers still ask for changes after 3 rounds'],
+      nodes: ['gate', 'review', 'build', 'model'], edges: ['gate|review', 'review|build', 'review|model'] },
+    { name: 'Approve', kind: 'agent', lane: 'Your laptop · Claude agent', model: 'Opus · xhigh', title: 'Approve and merge',
+      text: 'The approver reads the whole record and approves or escalates. Deliver (bin/job) merges only if the risk is medium or lower and no protected file changed: it pushes, opens the pull request and merges, “Closes #n” closes the issue, and the worktree is removed. Anything else goes to Needs human: Approve… or Drop… on the card, or rework from VS Code.',
+      next: [['go', 'approve → merged pull request'], ['back', 'escalate → Needs human']], files: ['decision.md', 'job.json', 'incidents.jsonl'], stops: ['The approver escalates', 'A protected file changed: .github/, .env, lock files, migrations', 'The merge conflicts, or the PR was closed'],
+      nodes: ['review', 'approve', 'human', 'deliver', 'pr', 'model'], edges: ['review|approve', 'approve|model', 'approve|deliver', 'approve|human', 'human|deliver', 'deliver|pr'] },
+    { name: 'Notes', kind: 'agent', lane: 'Your laptop · Claude agent', model: 'Sonnet · xhigh', title: 'The notes stay current',
+      text: 'After the merge, the librarian updates the project notes from what the merge changed, and the factory adds the merge to changes.md. The next job starts with current notes. Notes never stop a job.',
+      next: [['go', 'the next job reads them']], files: ['changes.md', 'patterns · areas · rules'], stops: [],
+      nodes: ['deliver', 'lib', 'model2', 'ledger'], edges: ['deliver|lib', 'lib|model2'] },
+  ]
+
+  const rail = $('rail'), jr = $('jr'), mapChart = $('chart')
+  let cur = 0, timer = 0, tracing = false
+
+  rail.insertAdjacentHTML('beforeend', STAGES.map((s, i) =>
+    `<button type="button" class="stn k-${s.kind}" data-i="${i}" aria-label="Stage ${i + 1} of ${STAGES.length}: ${s.name}"><i></i><span>${s.name}</span></button>`).join(''))
+  const stns = [...rail.querySelectorAll('.stn')]
+
+  const li = (cls, text) => { const el = document.createElement('li'); if (cls) el.className = cls; el.textContent = text; return el }
+  function fillList(id, items) { $(id).replaceChildren(...items) }
+
+  function paintMap() {
+    const s = tracing ? STAGES[cur] : null
+    mapChart.classList.toggle('tracing', !!s)
+    for (const n of mapChart.querySelectorAll('.node')) n.classList.toggle('on', !!s && s.nodes.includes(n.id.slice(2)))
+    for (const el of mapChart.querySelectorAll('[data-e]')) {
       const on = !!s && s.edges.includes(el.dataset.e)
       el.classList.toggle('on', on)
       if (el.tagName === 'path') {
@@ -451,115 +592,150 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
         if (el.hasAttribute('marker-start')) el.setAttribute('marker-start', m)
       }
     }
+    $('trace-l').textContent = tracing ? `Tracing: ${STAGES[cur].name}` : 'Trace the stage above'
   }
+
+  function show(i, push = true) {
+    cur = Math.max(0, Math.min(STAGES.length - 1, i))
+    const s = STAGES[cur]
+    stns.forEach((b, j) => {
+      b.classList.toggle('past', j < cur)
+      if (j === cur) b.setAttribute('aria-current', 'step')
+      else b.removeAttribute('aria-current')
+    })
+    rail.style.setProperty('--i', cur)
+    rail.style.setProperty('--p', cur / (STAGES.length - 1))
+    $('j-lane').textContent = s.lane
+    $('j-model').textContent = s.model
+    $('j-title').textContent = s.title
+    $('j-text').textContent = s.text
+    fillList('j-next', s.next.map(([k, t]) => li(k, t)))
+    fillList('j-files', s.files.map(f => li('file', f)))
+    fillList('j-stops', s.stops.map(t => li('stop', t)))
+    $('j-stopbox').hidden = !s.stops.length
+    $('j-count').textContent = `Stage ${cur + 1} of ${STAGES.length}`
+    $('j-prev').disabled = cur === 0
+    $('j-fwd').disabled = cur === STAGES.length - 1
+    if (push) history.replaceState(null, '', `#stage=${cur + 1}`)
+    paintMap()
+  }
+
   function stop() {
     clearInterval(timer)
     timer = 0
-    $('w-play').textContent = 'Play'
-    $('w-play').setAttribute('aria-pressed', 'false')
-  }
-  function go(i, scroll = true) {
-    cur = Math.max(0, Math.min(STEPS.length - 1, i))
-    const s = STEPS[cur]
-    paint()
-    $('w-start').hidden = true
-    $('w-ctrls').hidden = $('w-count').hidden = dots.hidden = false
-    $('w-count').textContent = `Step ${cur + 1} of ${STEPS.length}`
-    cap.innerHTML = `<b>${s.t}.</b> ${s.c}`
-    ;[...dots.children].forEach((d, j) => {
-      d.classList.toggle('done', j <= cur)
-      if (j === cur) d.setAttribute('aria-current', 'step')
-      else d.removeAttribute('aria-current')
-    })
-    $('w-prev').disabled = cur === 0
-    $('w-next').disabled = cur === STEPS.length - 1
-    history.replaceState(null, '', `#walk=${cur + 1}`)
-    if (scroll) $('n-' + s.f).scrollIntoView({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' })
-  }
-  function exit() {
-    stop()
-    cur = -1
-    paint()
-    $('w-start').hidden = false
-    $('w-ctrls').hidden = $('w-count').hidden = dots.hidden = true
-    cap.textContent = intro
-    history.replaceState(null, '', location.pathname + location.search)
-    $('w-start').focus()
+    $('j-play').textContent = '▶ Play'
+    $('j-play').setAttribute('aria-pressed', 'false')
   }
   function play() {
     if (timer) return stop()
-    if (cur === STEPS.length - 1) go(0)
-    $('w-play').textContent = 'Pause'
-    $('w-play').setAttribute('aria-pressed', 'true')
-    timer = setInterval(() => (cur >= STEPS.length - 1 ? stop() : go(cur + 1)), 6000)
+    if (cur === STAGES.length - 1) show(0)
+    $('j-play').textContent = '❚❚ Pause'
+    $('j-play').setAttribute('aria-pressed', 'true')
+    timer = setInterval(() => (cur >= STAGES.length - 1 ? stop() : show(cur + 1)), 5000)
   }
-  STEPS.forEach((s, i) => {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.setAttribute('aria-label', `Step ${i + 1}: ${s.t}`)
-    b.addEventListener('click', () => { stop(); go(i) })
-    dots.append(b)
+
+  stns.forEach((b, i) => b.addEventListener('click', () => { stop(); show(i) }))
+  $('j-prev').addEventListener('click', () => { stop(); show(cur - 1) })
+  $('j-fwd').addEventListener('click', () => { stop(); show(cur + 1) })
+  $('j-play').addEventListener('click', play)
+  jr.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); stop(); show(cur + 1) }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); show(cur - 1) }
   })
-  $('w-start').addEventListener('click', () => go(0))
-  $('w-prev').addEventListener('click', () => { stop(); go(cur - 1) })
-  $('w-next').addEventListener('click', () => { stop(); go(cur + 1) })
-  $('w-play').addEventListener('click', play)
-  $('w-exit').addEventListener('click', exit)
-  addEventListener('keydown', e => {
-    if (cur < 0 || e.altKey || e.ctrlKey || e.metaKey) return
-    if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(cur + 1) }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(cur - 1) }
-    else if (e.key === 'Escape') exit()
+  const setTrace = on => {
+    tracing = on
+    $('trace').setAttribute('aria-pressed', String(on))
+    paintMap()
+  }
+  $('trace').addEventListener('click', () => setTrace(!tracing))
+  $('j-map').addEventListener('click', () => {
+    setTrace(true)
+    $('n-' + STAGES[cur].nodes[STAGES[cur].nodes.length > 1 ? 1 : 0]).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
   })
 
-  // Now you try: one answer per question, then the reason and a link to the step
+  // Now you try
+  let answered = 0, right = 0
   for (const q of document.querySelectorAll('.q')) {
     const opts = [...q.querySelectorAll('.opt')], why = q.querySelector('.why')
     for (const o of opts) o.addEventListener('click', () => {
-      const right = o.hasAttribute('data-right')
+      const ok = o.hasAttribute('data-right')
       for (const x of opts) {
         x.disabled = true
         if (x.hasAttribute('data-right')) x.classList.add('right')
       }
-      if (!right) o.classList.add('wrong')
-      why.querySelector('.verdict').textContent = right ? 'Right.' : 'Not quite.'
+      if (!ok) o.classList.add('wrong')
+      why.querySelector('.verdict').textContent = ok ? 'Right.' : 'Not quite.'
       why.hidden = false
+      answered++
+      if (ok) right++
+      if (answered === 3) $('score').textContent = `You got ${right} of 3. ${right === 3 ? 'You know how the factory works.' : 'The journey above shows each one.'}`
     })
-    why.querySelector('.link').addEventListener('click', e => { stop(); go(+e.currentTarget.dataset.step) })
+    why.querySelector('.link').addEventListener('click', e => {
+      stop()
+      show(+e.currentTarget.dataset.stage)
+      jr.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+      jr.focus({ preventScroll: true })
+    })
   }
 
-  // Reveal sections and draw the charts' arrows as they scroll into view
-  const reveal = el => {
-    if (!el.classList.contains('chart')) return el.classList.add('in')
-    el.classList.add('seen')
-    setTimeout(() => el.classList.add('settled'), reduce ? 0 : 1800)
-  }
-  if (!reduce && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      for (const en of entries) if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target) }
-    }, { threshold: 0.1 })
-    document.querySelectorAll('.rv, .chart').forEach(el => io.observe(el))
-  } else document.querySelectorAll('.rv, .chart').forEach(reveal)
+  // Copy buttons
+  for (const b of document.querySelectorAll('.cmd .copy')) b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(b.parentElement.querySelector('code').textContent)
+      b.textContent = 'Copied'
+    } catch { b.textContent = 'Select it' }
+    setTimeout(() => { b.textContent = 'Copy' }, 1600)
+  })
 
-  const deep = location.hash.match(/^#walk=(\d+)$/)
-  if (deep) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => go(+deep[1] - 1))
+  // Section links follow the reading position
+  const links = [...document.querySelectorAll('.nav a')]
+  const spy = new IntersectionObserver(entries => {
+    for (const en of entries) if (en.isIntersecting) {
+      for (const a of links) {
+        if (a.hash === '#' + en.target.id) a.setAttribute('aria-current', 'true')
+        else a.removeAttribute('aria-current')
+      }
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' })
+  for (const a of links) spy.observe(document.querySelector(a.hash))
 
-  const wire = (d, both, k, e) => `<path class="wire" data-e="${e}" pathLength="1" d="${d}" marker-end="url(#ah${k})"${both ? ` marker-start="url(#ah${k})"` : ''}/>`
+  // Map wiring: [from, to, kind, label, dy]: v = down, up = up, h = across at the source's row (dy shifts it),
+  // hb = across at the target's row, vh = down then across, vhv = down, across, down; loop = back up the left side
+  const CHARTS = [
+    { id: 'chart', p: 'n-',
+      thinks: [['orch', 'model'], ['intake', 'model'], ['spec', 'model'], ['build', 'model'], ['review', 'model'], ['approve', 'model'], ['lib', 'model2']],
+      edges: [
+        ['issue', 'sync', 'h', 'every 30 s'], ['rnotes', 'npull', 'h', 'pull'], ['sync', 'npull', 'v', ''],
+        ['start', 'orch', 'vh', ''], ['npull', 'orch', 'v', ''], ['orch', 'intake', 'v', ''], ['intake', 'spec', 'v', 'build'],
+        ['spec', 'specok', 'h', '', 7], ['specok', 'spec', 'h', '', -7], ['specok', 'build', 'vhv', 'approve'],
+        ['build', 'gate', 'v', ''], ['gate', 'review', 'v', 'pass'], ['review', 'approve', 'v', 'all pass'],
+        ['approve', 'deliver', 'v', 'approve'], ['deliver', 'pr', 'h', 'push, open PR, merge'], ['deliver', 'lib', 'v', 'merged'],
+        ['approve', 'human', 'h', ''], ['human', 'deliver', 'vh', 'you approve'],
+        ['gate', 'build', 'loop', 'checks fail'], ['review', 'build', 'loop', 'changes asked'],
+      ] },
+    { id: 'chart2', p: 'm-', thinks: [],
+      edges: [
+        ['scout', 'ok', 'h', 'draft'], ['scout', 'notes', 'h', 'writes'], ['you', 'writes', 'h', ''], ['writes', 'notes', 'h', 'appends'],
+        ['lib', 'notes', 'h', 'edits'], ['repo', 'notes', 'h', 'pull'], ['notes', 'pr', 'hb', 'push'], ['pr', 'repo', 'up', 'merge'], ['notes', 'read', 'v', 'read'],
+      ] },
+  ]
+  const wire = (d, both, k, e) => `<path class="wire" data-e="${e}" d="${d}" marker-end="url(#ah${k})"${both ? ` marker-start="url(#ah${k})"` : ''}/>`
   const text = (x, y, s, anchor, e) => s ? `<text class="lbl" data-e="${e}" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>` : ''
   CHARTS.forEach((cfg, k) => {
-    const chart = document.getElementById(cfg.id)
-    const svg = chart.querySelector('.wires')
+    const chart = $(cfg.id), svg = chart.querySelector('.wires')
     const box = (id, c) => {
-      const r = document.getElementById(cfg.p + id).getBoundingClientRect()
+      const r = $(cfg.p + id).getBoundingClientRect()
       const l = r.left - c.left, t = r.top - c.top
       return { l, t, r: l + r.width, b: t + r.height, cx: l + r.width / 2, cy: t + r.height / 2 }
     }
     const draw = () => {
+      if (getComputedStyle(svg).display === 'none') return
       const c = chart.getBoundingClientRect()
       svg.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`)
       svg.setAttribute('width', c.width)
       svg.setAttribute('height', c.height)
-      let out = `<defs><marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="ahOn${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah ahon" d="M0,0L10,5L0,10z"/></marker></defs>`
+      const head = id => `<marker id="${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah${id === 'ahOn' ? ' ahon' : ''}" d="M0,0L10,5L0,10z"/></marker>`
+      let out = `<defs>${head('ah')}${head('ahOn')}</defs>`
       for (const [id, model] of cfg.thinks) {
         const a = box(id, c), m = box(model, c)
         out += wire(`M${a.r + 2},${a.cy}H${m.l - 2}`, true, k, `${id}|${model}`)
@@ -567,11 +743,9 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
       let loops = 0
       for (const [from, to, kind, label, dy = 0] of cfg.edges) {
         const a = box(from, c), b = box(to, c), e = `${from}|${to}`
-        if (kind === 'v') {
-          out += wire(`M${a.cx},${a.b}V${b.t - 1}`, false, k, e) + text(a.cx + 8, (a.b + b.t) / 2 + 4, label, 'start', e)
-        } else if (kind === 'up') {
-          out += wire(`M${a.cx},${a.t}V${b.b + 1}`, false, k, e) + text(a.cx + 8, (a.t + b.b) / 2 + 4, label, 'start', e)
-        } else if (kind === 'h' || kind === 'hb') {
+        if (kind === 'v') out += wire(`M${a.cx},${a.b}V${b.t - 1}`, false, k, e) + text(a.cx + 8, (a.b + b.t) / 2 + 4, label, 'start', e)
+        else if (kind === 'up') out += wire(`M${a.cx},${a.t}V${b.b + 1}`, false, k, e) + text(a.cx + 8, (a.t + b.b) / 2 + 4, label, 'start', e)
+        else if (kind === 'h' || kind === 'hb') {
           const right = b.cx > a.cx
           const x1 = right ? a.r : a.l, x2 = right ? b.l - 1 : b.r + 1, y = (kind === 'h' ? a.cy : b.cy) + dy
           out += wire(`M${x1},${y}H${x2}`, false, k, e) + text((x1 + x2) / 2, y - 7, label, 'middle', e)
@@ -587,12 +761,15 @@ code,.files dt{font:14px ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;o
         }
       }
       svg.innerHTML = out
-      if (k === 0) paint()
+      if (k === 0) paintMap()
     }
     const ro = new ResizeObserver(draw)
     ro.observe(chart)
     if (document.fonts) document.fonts.ready.then(draw)
   })
+
+  const deep = location.hash.match(/^#stage=(\d+)$/)
+  show(deep ? +deep[1] - 1 : 0, false)
 }
 </script>
 </body>
